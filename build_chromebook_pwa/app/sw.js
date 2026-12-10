@@ -1,6 +1,6 @@
 // Fuse Tools service worker: caches the whole app so it works fully offline.
 // precache.json (written by fetch_vendor.mjs / the GitHub build) lists every file.
-const VERSION = "pwa-0.3.9";
+const VERSION = "dev";   // set by build_app.py (version.txt + a code for the tool files)
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);

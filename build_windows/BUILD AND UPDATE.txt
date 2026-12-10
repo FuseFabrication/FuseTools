@@ -21,6 +21,9 @@ UPDATE (offline - only when a drive is attached)
   4. Plug the drive into any computer running Fuse Tools. A banner appears at the top
      of the launcher page: click "Install update". Nothing is checked or sent over a network.
   Old scripts and settings are saved under  backup\  in the install folder before an update.
+  A scripts-only (S) package is the same on every computer: the same FuseToolsUpdate folder also
+  updates Macs and Chromebook (Linux) installs. A full (F) package is marked for Windows only
+  (platform.txt), and other computers ignore it.
 
 NOTES
   - Changes to fuse_launcher.py itself need a rebuild and a FULL update package.

@@ -69,7 +69,7 @@ TEST
         page opens. The Fuse icon shows on the app. Double-click again: the page reopens.
      2. Each tile opens in the same tab. Home returns and stops the tool. "How to" opens.
      3. Saw Cut Nest Sheets: drop a BOM PDF, make the PDF and a PNG (PNG uses Arial from the Mac).
-        "Open folder" opens Finder.
+        "Open folder" opens Finder. (2.1.2: also in PDF to DXF, Radan Job Report and DXF to RADAN SYM.)
      4. Sheet Nesting: run a nest with several parts (this uses several processes at once).
      5. DXF to RADAN SYM: convert a DXF; its "open folder" opens Finder; the output folder is
         on this Mac (not C:\Users\...).
@@ -94,11 +94,12 @@ TEST
 
 KNOWN MAC LIMITS (nothing here has been run on a Mac yet - step C is how they get confirmed)
 ------------------------------------------------------------------------------------------
-  - "Open folder" buttons in PDF to DXF and Radan Job Report call xdg-open (Linux). On a Mac
-    they will do nothing. The other tools already handle Macs. Fix = one line in each tool.
-  - Updates: the USB / server update banner does not look in /Volumes, and the server path is a
-    Windows \\server path. On a Mac, update by installing the new app or DMG; the app copies the
-    new version over the old one and keeps the user's files.
+  - Updates (2.1.2): the USB banner now looks in /Volumes, so a FuseToolsUpdate folder on a USB
+    drive works like on Windows. A scripts-only package from ANY build machine fits Macs
+    ("Make Update Package.command", or the Windows / Chromebook one). A full package only fits the
+    kind of computer it was built on ("Make Update Package.command" full, from Terminal).
+    The server-share check stays Windows only (it is a \\server path). The app no longer copies its
+    own program over a newer USB-updated one; installing a newer app or DMG still works as before.
   - Other Macs: the app is signed ad-hoc (good enough on the Mac that built it). A copy that
     arrives by AirDrop, download or email is "quarantined" and macOS will say it cannot verify
     it. Either: System Settings > Privacy & Security > "Open Anyway", or in Terminal:

@@ -10,6 +10,7 @@
 <body>
 <header><a class="btn" href="index.html">⌂ Home</a><img src="icons/logo.png" alt="" style="height:30px"><h1 id="title">Fuse Tools</h1></header>
 <iframe id="frame"></iframe>
+<script src="howto.js"></script>
 <script>
 const id = new URLSearchParams(location.search).get("tool");
 fetch("tools.json").then(r => r.json()).then(tools => {

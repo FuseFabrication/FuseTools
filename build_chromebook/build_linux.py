@@ -11,7 +11,6 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                            # the "Fuse Tools" folder
@@ -75,19 +74,14 @@ def make_update(mode):
     if mode == "full" and not os.path.isdir(DIST):
         say("There is no built program yet. Run 'Build Chromebook App.sh' first.")
         return 1
+    if mode != "full":
+        # Same scripts-only package as Windows and Mac make: fits every computer
+        return bw.make_update("scripts", UPDATE_OUT)
     if os.path.isdir(UPDATE_OUT):
         shutil.rmtree(UPDATE_OUT)
     os.makedirs(UPDATE_OUT)
-    if mode == "full":
-        make_tar(DIST, os.path.join(UPDATE_OUT, "app.tar.gz"), ".")
-    else:
-        tmp = tempfile.mkdtemp()
-        try:
-            bw.copy_payload(tmp)
-            os.remove(os.path.join(tmp, "version.txt"))
-            make_tar(tmp, os.path.join(UPDATE_OUT, "app.tar.gz"), ".")
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+    make_tar(DIST, os.path.join(UPDATE_OUT, "app.tar.gz"), ".")
+    bw.write_platform_tag(UPDATE_OUT)               # full package: this processor type only
     shutil.copy2(os.path.join(ROOT, "version.txt"), os.path.join(UPDATE_OUT, "version.txt"))
     size = sum(os.path.getsize(os.path.join(UPDATE_OUT, f)) for f in os.listdir(UPDATE_OUT))
     say("Update package for version %s (%s):" % (ver, "full program" if mode == "full" else "scripts and settings only"))

@@ -2,7 +2,10 @@ name: Publish Chromebook app (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ["build_chromebook_pwa/**", ".github/workflows/pages.yml"]
+    # The Chromebook app is built from the same tools/ and launcher_config.json as the
+    # Windows and Mac programs, so a change to any of them republishes it.
+    paths: ["build_chromebook_pwa/**", "tools/**", "launcher_config.json", "version.txt",
+            ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Copy the tools in (same code as the Windows and Mac programs)
+        run: python3 build_chromebook_pwa/build_app.py
       - name: Download offline engine files (3D viewer, Python in the browser)
         run: node build_chromebook_pwa/fetch_vendor.mjs
       - uses: actions/configure-pages@v5

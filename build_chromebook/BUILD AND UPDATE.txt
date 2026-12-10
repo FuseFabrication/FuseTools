@@ -19,6 +19,8 @@ UPDATE (offline - only when a drive is attached)
   2. In Terminal, in build_chromebook:
          bash "Make Update Package.sh"          (scripts and settings only - the usual update)
          bash "Make Update Package.sh" full     (whole program - after a rebuild)
+     The scripts-only package is the same one Windows and Mac make, and it updates any of them.
+     A full package only installs on Chromebooks of the same processor type.
   3. Copy the folder FuseToolsUpdate to the top level of a USB drive.
   4. On the Chromebook, open the Files app, right-click the USB drive and share it with Linux.
      Fuse Tools then shows an "Install update" banner. Nothing uses the network.

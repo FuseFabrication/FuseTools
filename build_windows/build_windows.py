@@ -60,6 +60,21 @@ def copy_payload(dest):
         shutil.copy2(os.path.join(ROOT, name), os.path.join(dest, name))
 
 
+def platform_tag():
+    """Kind of computer a FULL update package is for (the launcher has the same function).
+    Scripts-only packages carry no tag, so one scripts package fits Windows, Mac and Chromebook."""
+    import platform
+    if os.name == "nt":
+        return "windows"
+    mach = platform.machine().lower().replace("amd64", "x86_64").replace("aarch64", "arm64")
+    return ("mac-" if sys.platform == "darwin" else "linux-") + mach
+
+
+def write_platform_tag(folder):
+    with open(os.path.join(folder, "platform.txt"), "w", encoding="utf-8") as f:
+        f.write(platform_tag() + "\n")
+
+
 def have(module):
     return importlib.util.find_spec(module) is not None
 
@@ -106,7 +121,11 @@ def build():
     return 0
 
 
-def make_update(mode):
+def make_update(mode, out=None):
+    """Scripts-only packages are the same on every computer (an 'app' folder plus
+    version.txt), so the one made here also updates Macs and Chromebooks."""
+    global UPDATE_OUT
+    UPDATE_OUT = out or UPDATE_OUT
     ver = read_version()
     if mode == "full" and not os.path.isdir(DIST):
         say("There is no built program yet. Run 'Build Windows App.bat' first.")
@@ -117,6 +136,7 @@ def make_update(mode):
     os.makedirs(app)
     if mode == "full":
         shutil.copytree(DIST, app, dirs_exist_ok=True)
+        write_platform_tag(UPDATE_OUT)            # a full package only fits this kind of computer
     else:
         copy_payload(app)
         os.remove(os.path.join(app, "version.txt"))   # version.txt sits beside "app"
@@ -126,7 +146,10 @@ def make_update(mode):
     say("    " + UPDATE_OUT)
     say("Size: %.1f MB" % (size / 1e6))
     say("\nCopy the folder FuseToolsUpdate to the top level of a USB drive (for example E:\\FuseToolsUpdate).")
-    say("Computers running Fuse Tools offer the update when that drive is plugged in.")
+    if mode == "full":
+        say("This full package only installs on %s computers." % platform_tag())
+    else:
+        say("Windows, Mac and Chromebook computers running Fuse Tools offer the update when that drive is plugged in.")
     return 0
 
 

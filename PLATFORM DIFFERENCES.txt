@@ -1,0 +1,89 @@
+FUSE TOOLS - WINDOWS, MAC AND CHROMEBOOK
+========================================
+
+All versions are built from the same files:
+  - tools\...                 the tool programs (one copy, used by every version)
+  - launcher_config.json      the tiles: names, icons, descriptions, standard order
+  - version.txt               the version number shown on every home page
+  - assets\revision_history.txt
+
+The versions:
+  Windows            build_windows        program (.exe) or MSI, or run from source
+  Mac                build_mac            Fuse Tools.app / .dmg
+  Chromebook Linux   build_chromebook     runs in the Chromebook's Linux mode
+  Chromebook app     build_chromebook_pwa runs in Chrome, no Linux needed (GitHub Pages)
+
+Windows, Mac and Chromebook Linux run the same launcher and the same Python tools.
+The Chromebook app runs the same Python tools inside Chrome. Every tile, page, button
+and result is meant to be the same. The differences below are the ones the computer
+forces; everything else should match, and a difference not on this list is a bug.
+
+
+WHAT STILL DIFFERS, AND WHY
+---------------------------
+STEP Viewer
+  Windows / Mac / Chromebook Linux: CadQuery (OpenCascade) draws the model.
+  Chromebook app: a browser 3D engine (occt-import-js, also OpenCascade) draws it,
+    because CadQuery cannot run inside a browser. Same job: drop a .step, see it shaded.
+  ARM Chromebooks in Linux mode may not be able to install CadQuery at all.
+
+"Open folder" / "Show in Explorer" buttons
+  Windows opens Explorer, Mac opens Finder. Chromebook Linux asks Linux to open the folder,
+    which ChromeOS may ignore; the files are in the Files app under Linux files.
+  Chromebook app: a web page cannot open folders, so these buttons are hidden and
+    results are saved with the download links (they land in Downloads).
+
+Where results are saved
+  Windows / Mac / Chromebook Linux: in the tool's folder (Output, nest_output, ...) or
+    the folder you pick. Mac install folder: ~/Library/Application Support/Fuse Tools.
+  Chromebook app: downloaded through Chrome. Settings a tool remembers on disk (for example
+    DXF to RADAN SYM's last settings, or a saved API key) start fresh each time the tool is
+    opened, because the browser tool has no lasting disk.
+
+RADAN SYM to DXF "Browse" button
+  Uses the computer's folder chooser (tkinter). On a Mac the Python used for the build
+  needs tkinter (see MAC BUILD AND TEST.txt). In the Chromebook app files are dropped and
+  downloaded instead.
+
+Saw Cut Nest Sheets - reading a PDF with AI
+  The normal PDF reading works everywhere. The optional AI reading (with an Anthropic API
+  key) needs the anthropic library, which is not in the Chromebook app.
+
+QC Sheet Builder
+  Windows / Mac: opens in its own window if Chrome or Edge is installed, else a browser tab.
+  Chromebook (both): opens in a new Chrome tab. Needs a Claude sign-in everywhere.
+
+Updates
+  Windows: USB drive, and the shared server folder (\\server\Fuse Fab Shared Documents\...).
+  Mac and Chromebook Linux: USB drive (on a Chromebook, share the drive with Linux first).
+    The server folder is a Windows network path, so they do not check it.
+  Chromebook app: updates itself the next time it is opened while online.
+  A scripts-only update package (the usual one) is the same everywhere: one FuseToolsUpdate
+  folder made on any build computer updates Windows, Mac and Chromebook Linux.
+  A full package contains the program itself, so it only fits the kind of computer it was
+  built on (Windows, Intel or Apple Mac, Intel or ARM Chromebook). It carries a platform.txt
+  and other computers ignore it.
+
+Building
+  Each program has to be built on its own kind of computer (PyInstaller cannot cross-build).
+  The Chromebook app is built by GitHub on every push to main.
+
+Mac signing
+  The Mac app is signed ad-hoc, so a copy that arrives by download or AirDrop needs
+  "Open Anyway" once (see MAC BUILD AND TEST.txt). Fixing this needs a paid Apple developer
+  account.
+
+Fonts
+  Pages ask for Segoe UI / Consolas; Macs and Chromebooks show their own system fonts.
+
+
+ADDING OR CHANGING A TOOL (so all versions stay the same)
+---------------------------------------------------------
+  1. Change the tool in tools\... and/or its tile in launcher_config.json.
+  2. New tool only: add its folder to TOOLS in build_chromebook_pwa\build_app.py (the
+     Chromebook app build stops with a message until you do).
+  3. Raise version.txt and add an entry at the top of assets\revision_history.txt.
+  4. Push to main (publishes the Chromebook app), then build Windows / Mac / Chromebook Linux
+     or make a scripts-only update package.
+  5. "Open folder" style code: handle all three - os.startfile (Windows), "open" (Mac),
+     "xdg-open" (Linux).

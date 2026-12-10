@@ -731,6 +731,8 @@ def main():
                 try:
                     if os.name == "nt":
                         os.startfile(d)  # noqa: S606
+                    elif sys.platform == "darwin":
+                        subprocess.Popen(["open", d])
                     else:
                         subprocess.Popen(["xdg-open", d])
                 except Exception:  # noqa: BLE001

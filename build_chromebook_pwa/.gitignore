@@ -1,2 +1,6 @@
 app/vendor/
 app/precache.json
+# made by build_app.py from ../tools and ../launcher_config.json (the Pages workflow runs it)
+app/tools/
+app/tools.json
+app/version.json

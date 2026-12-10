@@ -31,8 +31,17 @@ running() {
 NEW=""; [ -f "$SRC/version.txt" ] && NEW="$(tr -d '\r\n\357\273\277 ' < "$SRC/version.txt")"
 OLD=""; [ -f "$DST/version.txt" ] && OLD="$(tr -d '\r\n\357\273\277 ' < "$DST/version.txt")"
 
+# 1 when version $1 is newer than $2 (dotted numbers, like the launcher's own check)
+newer() {
+  awk -v a="$1" -v b="$2" 'BEGIN { n = split(a, x, /[.-]/); m = split(b, y, /[.-]/);
+    k = (n > m) ? n : m; for (i = 1; i <= k; i++) { p = x[i] + 0; q = y[i] + 0;
+      if (p > q) { print 1; exit } if (p < q) { print 0; exit } } print 0 }'
+}
+
 if ! running; then
-  if [ ! -x "$DST/FuseTools" ] || [ "$NEW" != "$OLD" ]; then
+  # Copy when nothing is installed or the app is newer. A USB update can leave the
+  # installed copy newer than the app; that must not be undone.
+  if [ ! -x "$DST/FuseTools" ] || [ "$(newer "$NEW" "$OLD")" = 1 ]; then
     command -v osascript >/dev/null 2>&1 && osascript -e \
       'display notification "Setting up Fuse Tools. The page opens when it is ready." with title "Fuse Tools"' >/dev/null 2>&1
     echo "copying program (installed: ${OLD:-none}, app: ${NEW:-?})" >> "$LOG"

@@ -615,7 +615,8 @@ def update_candidates():
             pass
     else:
         import glob
-        for pattern in ("/mnt/chromeos/removable/*", "/media/*/*", "/run/media/*/*", "/mnt/*"):
+        for pattern in ("/mnt/chromeos/removable/*", "/media/*/*", "/run/media/*/*", "/mnt/*",
+                        "/Volumes/*"):
             for base in glob.glob(pattern):
                 found.append(os.path.join(base, UPDATE_DIR_NAME))
     return found
@@ -643,12 +644,34 @@ def network_update_roots():
     return out
 
 
+def platform_tag():
+    """Which program a FULL update package must have been built for, e.g. windows,
+    mac-arm64, linux-x86_64. Scripts-only packages carry no tag and fit every computer."""
+    import platform
+    if os.name == "nt":
+        return "windows"
+    mach = platform.machine().lower().replace("amd64", "x86_64").replace("aarch64", "arm64")
+    return ("mac-" if sys.platform == "darwin" else "linux-") + mach
+
+
 def read_update_folder(folder):
-    """Version text of an update package in this folder, or None."""
+    """Version text of an update package in this folder, or None if there is none or it
+    was built for another kind of computer."""
     vfile = os.path.join(folder, "version.txt")
     app = os.path.join(folder, "app")
-    if not (os.path.isfile(vfile) and (os.path.isdir(app) or os.path.isfile(app + ".tar.gz"))):
+    if not os.path.isfile(vfile):
         return None
+    if os.name == "nt":
+        ok = os.path.isdir(app)                  # the Windows updater copies the app folder
+    else:
+        ok = os.path.isdir(app) or os.path.isfile(app + ".tar.gz")
+    if not ok:
+        return None
+    ptxt = os.path.join(folder, "platform.txt")
+    if os.path.isfile(ptxt):
+        with open(ptxt, encoding="utf-8-sig") as f:
+            if f.read().strip() != platform_tag():
+                return None
     with open(vfile, encoding="utf-8-sig") as f:
         return f.read().strip()
 
@@ -732,12 +755,15 @@ exit /b 0
 
 
 def apply_update_posix(info):
-    """Chromebook/Linux: unpack the update over this folder, then restart."""
+    """Chromebook/Linux/Mac: unpack the update over this folder, then restart.
+    The package is either app.tar.gz or an app folder (the format Windows uses), so one
+    scripts-only package works on every computer."""
     import tarfile
     src = info["source"]
     tar_path = os.path.join(src, "app.tar.gz")
-    if not os.path.isfile(tar_path):
-        return False, "The update package is missing app.tar.gz."
+    app_dir = os.path.join(src, "app")
+    if not (os.path.isfile(tar_path) or os.path.isdir(app_dir)):
+        return False, "The update package is missing app.tar.gz or the app folder."
     old = info.get("current", "0")
     keep = {"settings.json", "api_key.txt"}
     skip_dirs = {"Output", "nest_output"}
@@ -757,22 +783,37 @@ def apply_update_posix(info):
         for p in list(procs.values()):
             if p.poll() is None:
                 kill_tree(p)
-        with tarfile.open(tar_path, "r:gz") as tf:
-            for m in tf.getmembers():
-                parts = [x for x in m.name.split("/") if x not in ("", ".")]
-                if not parts or os.path.basename(m.name) in keep \
-                        or any(x in skip_dirs for x in parts):
-                    continue
-                dest = os.path.join(HERE, *parts)
-                if not m.isdir():
+        if not os.path.isfile(tar_path):
+            for base, dirs, files in os.walk(app_dir):
+                dirs[:] = [d for d in dirs if d not in skip_dirs]
+                rel = os.path.relpath(base, app_dir)
+                os.makedirs(os.path.join(HERE, rel), exist_ok=True)
+                for fn in files:
+                    if fn in keep:
+                        continue
+                    dest = os.path.join(HERE, rel, fn)
                     try:
-                        os.unlink(dest)  # a running program can't be overwritten, but it can be replaced
+                        os.unlink(dest)
                     except OSError:
                         pass
-                try:
-                    tf.extract(m, HERE, filter="data")
-                except TypeError:
-                    tf.extract(m, HERE)
+                    shutil.copy2(os.path.join(base, fn), dest)
+        else:
+            with tarfile.open(tar_path, "r:gz") as tf:
+                for m in tf.getmembers():
+                    parts = [x for x in m.name.split("/") if x not in ("", ".")]
+                    if not parts or os.path.basename(m.name) in keep \
+                            or any(x in skip_dirs for x in parts):
+                        continue
+                    dest = os.path.join(HERE, *parts)
+                    if not m.isdir():
+                        try:
+                            os.unlink(dest)  # a running program can't be overwritten, but it can be replaced
+                        except OSError:
+                            pass
+                    try:
+                        tf.extract(m, HERE, filter="data")
+                    except TypeError:
+                        tf.extract(m, HERE)
         shutil.copyfile(os.path.join(src, "version.txt"), os.path.join(HERE, "version.txt"))
         os.chmod(sys.executable, 0o755)
     except Exception as e:  # noqa: BLE001

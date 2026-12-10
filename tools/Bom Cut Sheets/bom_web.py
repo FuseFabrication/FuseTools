@@ -4,7 +4,7 @@ Starts a small local web page (only on this computer) where you drop a BOM,
 set the options, and download the PDF / PNG / Excel results.
 Run via Start_BOM_CutSheets.bat, or:  python bom_web.py
 """
-import contextlib, io, json, os, re, socket, sys, threading, time, traceback, webbrowser
+import contextlib, io, json, os, re, socket, subprocess, sys, threading, time, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -326,9 +326,9 @@ class H(BaseHTTPRequestHandler):
                     if hasattr(os, "startfile"):
                         os.startfile(p)
                     elif sys.platform == "darwin":
-                        os.system(f'open "{p}"')
+                        subprocess.Popen(["open", p])
                     else:
-                        os.system(f'xdg-open "{p}"')
+                        subprocess.Popen(["xdg-open", p])
             except Exception:
                 pass
             return self._send(200, "{}")

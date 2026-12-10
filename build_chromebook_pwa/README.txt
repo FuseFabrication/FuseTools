@@ -7,11 +7,17 @@ PUBLISHING (GitHub Pages): push to main. The workflow in .github/workflows/pages
 the engine files and publishes the app. One-time: repo Settings > Pages > Source = "GitHub Actions".
 Users open the Pages address in Chrome once and click Install in the address bar.
 
-CHANGING A TOOL: edit it in ../tools, then run  python3 build_app.py  and push.
-(build_app.py copies the tools into app/ and rebuilds app/tools.json.)
+SAME TOOLS AS WINDOWS AND MAC: the app has no copy of its own. On every push the workflow runs
+build_app.py, which copies ../tools into app/tools and takes the tile names, icons, descriptions
+and order from ../launcher_config.json. So to change a tool, change it in ../tools and push.
+To add a new tile, add it to launcher_config.json as usual, then add its folder to TOOLS in
+build_app.py (the build stops with a message if you forget). app/tools, app/tools.json and
+app/version.json are made by the build and are not kept in git.
 
-TESTING ON A COMPUTER: node fetch_vendor.mjs   then   cd app && python3 -m http.server 8000
-and open http://localhost:8000 in Chrome.
+TESTING ON A COMPUTER: python3 build_app.py   then   node fetch_vendor.mjs
+then   cd app && python3 -m http.server 8000   and open http://localhost:8000 in Chrome.
+(build_app.py writes the version into app/sw.js; don't commit that change.)
 
 UPDATES: installed copies update by themselves the next time they are opened while online.
-Bump VERSION in app/sw.js with each release so the update is picked up.
+The version shown on the home page is version.txt; build_app.py adds a code that changes
+whenever a tool changes, so every change reaches installed Chromebooks.

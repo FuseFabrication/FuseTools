@@ -1,6 +1,24 @@
 FUSE TOOLS - REVISION HISTORY
 (newest first. Add a new entry here every time version.txt is raised.)
 
+2.1.2
+  - Windows, Mac and Chromebook now work the same way (see PLATFORM DIFFERENCES.txt).
+  - Chromebook app (no Linux): it now uses the same tool files as Windows and Mac, copied in
+    each time it is published, so it can no longer fall behind. Saw Cut Nest Sheets on the
+    Chromebook app gets the newer BOM reading fixes it was missing (square bar, W-beam,
+    gauge sizes like 1.5" x 14Ga, square tube wall, and rows with no known shape).
+    Tile names, icons and descriptions now match the Windows and Mac home page, the home page
+    shows the same version number, and every tool has the How to button.
+  - Mac: Open folder now opens Finder in PDF to DXF, Radan Job Report and DXF to RADAN SYM
+    (DXF to RADAN SYM's Open folder now also works on Chromebook Linux).
+  - DXF to RADAN SYM: the save folder now starts at Desktop/RADAN SYM on each computer instead
+    of one Windows path (C:\Users\field\...) that did not exist on Macs and Chromebooks.
+  - Updates: a scripts-only USB update package made on any computer now updates Windows, Mac
+    and Chromebook Linux installs. Full packages are marked for the kind of computer they were
+    built on and other computers ignore them. Macs now see a USB update drive (/Volumes), and
+    the Mac app has a Make Update Package.command.
+  - Mac: the app no longer copies its older built-in program over a newer USB update.
+
 2.1.1
   - Partial Packing List: the Shipment No is now assigned automatically (two random letters then
     three random digits, for example KQ482) and can no longer be typed over. A new number is made

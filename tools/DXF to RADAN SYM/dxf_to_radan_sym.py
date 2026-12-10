@@ -8,7 +8,7 @@ to a folder. Everything runs on this computer; nothing is uploaded.
 
 Needs only Python 3.8+ from python.org. No extra packages.
 """
-import base64, math, os, re, struct, sys, zlib
+import base64, math, os, re, struct, subprocess, sys, zlib
 from datetime import datetime, timezone
 
 # ----------------------------------------------------------------- settings
@@ -1189,7 +1189,8 @@ def safe_name(n):
 def open_folder(path):
     try:
         if os.name == "nt": os.startfile(path)
-        elif sys.platform == "darwin": os.system(f'open "{path}"')
+        elif sys.platform == "darwin": subprocess.Popen(["open", path])
+        else: subprocess.Popen(["xdg-open", path])
     except Exception:
         pass
 

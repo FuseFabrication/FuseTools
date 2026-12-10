@@ -4,6 +4,7 @@
 Use the two .command files next to this script instead of running it by hand:
     "Build Mac App.command"   ->  build_mac.py build
     "Make Mac DMG.command"    ->  build_mac.py dmg
+    "Make Update Package.command" ->  build_mac.py update [scripts|full]
 
 Nothing outside the build_mac folder is changed. The Windows build and the shared
 source files are only READ (the PyInstaller recipe in build_windows is reused).
@@ -14,6 +15,7 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                         # the "Fuse Tools" folder
@@ -227,11 +229,39 @@ def make_dmg():
     return 0
 
 
+def make_update(mode):
+    """USB update package. Scripts-only is the same package Windows and Chromebook make.
+    Full is the whole Mac program for this processor type; the launcher unpacks it into
+    ~/Library/Application Support/Fuse Tools."""
+    out = os.path.join(HERE, "FuseToolsUpdate")
+    if mode != "full":
+        return bw.make_update("scripts", out)
+    if not os.path.isfile(os.path.join(ONEDIR, "FuseTools")):
+        say("There is no built program yet. Run 'Build Mac App.command' first.")
+        return 1
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    with tarfile.open(os.path.join(out, "app.tar.gz"), "w:gz") as tf:
+        tf.add(ONEDIR, arcname=".")
+    bw.write_platform_tag(out)
+    shutil.copy2(os.path.join(ROOT, "version.txt"), os.path.join(out, "version.txt"))
+    say("Full Mac update package for version %s (%s Macs only):" % (bw.read_version(), bw.platform_tag()))
+    say("    " + out)
+    say("Copy the folder FuseToolsUpdate to the top level of a USB drive.")
+    return 0
+
+
 def main(argv):
     if len(argv) >= 2 and argv[1] == "build":
         return build()
     if len(argv) >= 2 and argv[1] == "dmg":
         return make_dmg()
+    if len(argv) >= 2 and argv[1] == "update":
+        mode = argv[2] if len(argv) > 2 else "scripts"
+        if mode not in ("scripts", "full"):
+            say("Use:  update scripts   or   update full")
+            return 2
+        return make_update(mode)
     say(__doc__)
     return 2
 

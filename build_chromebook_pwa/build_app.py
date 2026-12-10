@@ -1,49 +1,106 @@
 #!/usr/bin/env python3
 """Copies the Fuse tools from ../tools into app/tools and writes app/tools.json.
-Run this whenever a tool changes:   python3 build_app.py
-Tools that are only a page (no server-side work) are saved as plain pages and need no Python."""
-import json, os, shutil, sys
+
+The GitHub Pages workflow runs this on every push, so the Chromebook app always has
+the same tool code as the Windows and Mac programs. Run it yourself only to test
+locally:   python3 build_app.py
+
+Tile names, icons, descriptions and the standard order come from ../launcher_config.json,
+the same file the Windows/Mac/Chromebook-Linux launcher reads, so every version shows
+the same tiles. Tools that are only a page (no server-side work) are saved as plain
+pages and need no Python."""
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "tools")
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, "tools")
 APP = os.path.join(HERE, "app")
 sys.path.insert(0, os.path.join(APP, "py"))
 
-# id, name, icon, description, source folder, script, pyodide packages, extra pure wheels, static?
-TOOLS = [
-  ("saw-cut", "Saw Cut Nest Sheets", "📄", "Drop a BOM PDF, get nested saw-cut sheets.", "Bom Cut Sheets", "bom_web.py",
-     ["pillow", "openpyxl", "reportlab"], ["xlrd", "pdfplumber", "pdfminer.six"], False),
-  ("sheet-nesting", "Sheet Nesting", "🧩", "Nest DXF parts onto stock sheets.", "Sheet NestingTool", "nest_tool.py",
-     ["numpy", "scipy", "pillow", "matplotlib", "openpyxl"], [], False),
-  ("dxf-to-sym", "DXF to RADAN SYM", "🔁", "Convert DXF files to RADAN .sym.", "DXF to RADAN SYM", "dxf_to_radan_sym.py", [], [], False),
-  ("sym-to-dxf", "RADAN SYM to DXF", "🔄", "Convert RADAN .sym files to DXF.", "Radan Sym to DXF", "sym_to_dxf.py", [], [], False),
-  ("weekly-report", "Weekly Production Report", "📊", "Make the weekly open-order report from JobBOSS2 exports.", "Weekly Production Report", "make_open_order_report.py",
-     ["openpyxl"], ["xlrd"], False),
-  ("gauge-chart", "Sheet Gauge Chart", "📏", "Sheet gauge thickness chart.", "Sheet Gauge Chart", "gauge_chart.py", [], [], True),
-  ("drill-chart", "Drill Chart", "🔩", "Drill size chart: metric, inch, letter, number, fraction.", "Drill Chart", "drill_chart.py", [], [], True),
-  ("pdf-to-dxf", "PDF to DXF", "📐", "Build DXF flat patterns from vector drawing PDFs.", "PDF to DXF", "pdf_to_dxf.py",
-     ["matplotlib"], ["pdfplumber", "pdfminer.six"], False),
-  ("bus-bar", "Bus Bar Nester", "⚡", "Common-line nested DXFs for copper bus bar stock.", "Bus Bar Nester", "bus_bar_nester.py", [], [], True),
-  ("nest-report", "Radan Job Report", "🗂", "Check a .rpd job and make a PDF of .drg nests.", "Nest Report", "nest_report.py", ["matplotlib"], [], False),
-  ("packing-list", "Partial Packing List", "📦", "Make a partial packing list PDF.", "Partial Packing List", "partial_packing_list.py", ["reportlab", "pillow"], [], False),
-]
+# Browser-only details for each tool folder in ../tools:
+#   folder -> (id, script, pyodide packages, extra pure wheels, static page?)
+# Name, icon and description are NOT set here: they come from launcher_config.json.
+TOOLS = {
+    "Bom Cut Sheets": ("saw-cut", "bom_web.py", ["pillow", "openpyxl", "reportlab"], ["xlrd", "pdfplumber", "pdfminer.six"], False),
+    "Sheet NestingTool": ("sheet-nesting", "nest_tool.py", ["numpy", "scipy", "pillow", "matplotlib", "openpyxl"], [], False),
+    "DXF to RADAN SYM": ("dxf-to-sym", "dxf_to_radan_sym.py", [], [], False),
+    "Radan Sym to DXF": ("sym-to-dxf", "sym_to_dxf.py", [], [], False),
+    "Weekly Production Report": ("weekly-report", "make_open_order_report.py", ["openpyxl"], ["xlrd"], False),
+    "Sheet Gauge Chart": ("gauge-chart", "gauge_chart.py", [], [], True),
+    "Drill Chart": ("drill-chart", "drill_chart.py", [], [], True),
+    "PDF to DXF": ("pdf-to-dxf", "pdf_to_dxf.py", ["matplotlib"], ["pdfplumber", "pdfminer.six"], False),
+    "Bus Bar Nester": ("bus-bar", "bus_bar_nester.py", [], [], True),
+    "Nest Report": ("nest-report", "nest_report.py", ["matplotlib"], [], False),
+    "Partial Packing List": ("packing-list", "partial_packing_list.py", ["reportlab", "pillow"], [], False),
+}
+# The desktop STEP Viewer uses CadQuery, which cannot run in a browser. The Chromebook
+# app has its own viewer page (step_viewer.html) built on a browser 3D engine.
+STEP_FOLDER = "STP Viewer"
 EXTS = {".py", ".html", ".json", ".png", ".jpg", ".txt", ".csv", ".xlsx"}
+
+
+def howto_name(folder):
+    """Same rule as the launcher: the .txt next to the script whose name has how / read me."""
+    for n in sorted(os.listdir(folder)):
+        low = n.lower()
+        if low.endswith(".txt") and ("how" in low or "read me" in low or "readme" in low):
+            return n
+    return None
+
+
+def read_version():
+    with open(os.path.join(ROOT, "version.txt"), encoding="utf-8-sig") as f:
+        return f.read().strip()
 
 
 def main():
     import fusehost
-    out = [{"id": "step-viewer", "name": "STEP Viewer", "icon": "🧊", "description": "Open a .step / .stp file and view it shaded in 3D.", "type": "page", "href": "step_viewer.html"}]
+    cfg = json.load(open(os.path.join(ROOT, "launcher_config.json"), encoding="utf-8-sig"))
     shutil.rmtree(os.path.join(APP, "tools"), ignore_errors=True)
-    for tid, name, icon, desc, folder, script, pk, wh, static in TOOLS:
-        src = os.path.join(SRC, folder); dst = os.path.join(APP, "tools", tid)
+    out, digest = [], hashlib.sha256()
+    for tool in cfg["tools"]:
+        base = {"name": tool["name"], "icon": tool.get("icon", ""), "description": tool.get("description", "")}
+        if tool.get("url"):
+            tid = re.sub(r"[^a-z0-9]+", "-", tool["name"].lower()).strip("-")
+            tid = {"qc-sheet-builder": "qc-sheets"}.get(tid, tid)   # id used before, keeps saved layouts
+            out.append(dict(base, id=tid, type="link", href=tool["url"]))
+            continue
+        folder = os.path.basename(os.path.dirname(tool["path"]))
+        src = os.path.join(SRC, folder)
+        if folder == STEP_FOLDER:
+            dst = os.path.join(APP, "tools", "step-viewer")
+            os.makedirs(dst)
+            ent = dict(base, id="step-viewer", type="page", href="step_viewer.html")
+            h = howto_name(src)
+            if h:
+                shutil.copy(os.path.join(src, h), dst)
+                ent["howto"] = "tools/step-viewer/" + h
+            out.append(ent)
+            continue
+        if folder not in TOOLS:
+            sys.exit("launcher_config.json has a tool the Chromebook app does not know: %r.\n"
+                     "Add its folder to TOOLS in build_app.py." % folder)
+        tid, script, pk, wh, static = TOOLS[folder]
+        dst = os.path.join(APP, "tools", tid)
         os.makedirs(dst)
         files = []
         for fn in sorted(os.listdir(src)):
             if os.path.splitext(fn)[1].lower() in EXTS and os.path.isfile(os.path.join(src, fn)):
-                shutil.copy(os.path.join(src, fn), dst); files.append(fn)
-        ent = {"id": tid, "name": name, "icon": icon, "description": desc, "dir": tid, "script": script}
+                shutil.copy(os.path.join(src, fn), dst)
+                files.append(fn)
+                digest.update(fn.encode() + open(os.path.join(src, fn), "rb").read())
+        ent = dict(base, id=tid, dir=tid, script=script)
+        h = howto_name(src)
+        if h:
+            ent["howto"] = "tools/%s/%s" % (tid, h)
         if static:
             fusehost.load(os.path.abspath(src), script)
-            st, h, body = fusehost.request("GET", "/")
+            st, _h, body = fusehost.request("GET", "/")
             assert st == 200, tid
             open(os.path.join(dst, "page.html"), "wb").write(body)
             ent.update(type="page", page="tools/%s/page.html" % tid, href="view.html?tool=" + tid)
@@ -51,9 +108,22 @@ def main():
             json.dump(files, open(os.path.join(dst, "files.json"), "w"))
             ent.update(type="python", href="run.html?tool=" + tid, pyodide=pk, wheels=wh)
         out.append(ent)
-    out.append({"id": "qc-sheets", "name": "QC Sheet Builder", "icon": "✅", "description": "Build QC check sheets from blueprints (Claude sign-in required).", "type": "link", "href": "https://claude.ai/artifact/6Y4WDM1CfyEPsyFuN1j5Hb"})
-    json.dump(out, open(os.path.join(APP, "tools.json"), "w"), indent=1, ensure_ascii=False)
-    print("Wrote", len(out), "tiles")
+    json.dump(out, open(os.path.join(APP, "tools.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+
+    # Same version number as the desktop programs. The short code changes whenever any
+    # tool changes, so installed Chromebooks pick up the new files even without a new version.
+    ver = read_version()
+    sw = os.path.join(APP, "sw.js")
+    text = open(sw, encoding="utf-8").read()
+    digest.update(re.sub(r'const VERSION = "[^"]*";', "", text).encode())
+    for name in ("index.html", "run.html", "view.html", "step_viewer.html", "howto.js", "style.css",
+                 "worker.js", "inject.js", "step_viewer.js", os.path.join("py", "fusehost.py")):
+        digest.update(open(os.path.join(APP, name), "rb").read())
+    build = "%s-%s" % (ver, digest.hexdigest()[:8])
+    json.dump({"version": ver, "build": build}, open(os.path.join(APP, "version.json"), "w"))
+    text = re.sub(r'const VERSION = "[^"]*";', 'const VERSION = "%s";' % build, text, count=1)
+    open(sw, "w", encoding="utf-8").write(text)
+    print("Wrote %d tiles, version %s" % (len(out), build))
 
 
 if __name__ == "__main__":

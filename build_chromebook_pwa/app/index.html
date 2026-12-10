@@ -33,8 +33,7 @@ function render() {
     const t = tools.find(x => x.id === id);
     const a = document.createElement("a"); a.className = "tile"; a.href = t.href; a.draggable = true; a.dataset.id = id;
     if (t.type === "link") { a.target = "_blank"; a.rel = "noopener"; }
-    const n = t.type === "link" ? "<p><b>Needs a Claude sign-in and internet.</b></p>" : "";
-    a.innerHTML = '<button class="hidebtn" title="Hide this tile" aria-label="Hide ' + esc(t.name) + '">\u2715</button><div class="ic">' + t.icon + "</div><h2>" + esc(t.name) + "</h2><p>" + esc(t.description) + "</p>" + n;
+    a.innerHTML = '<button class="hidebtn" title="Hide this tile" aria-label="Hide ' + esc(t.name) + '">\u2715</button><div class="ic">' + t.icon + "</div><h2>" + esc(t.name) + "</h2><p>" + esc(t.description).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") + "</p>";
     a.querySelector(".hidebtn").onclick = e => { e.preventDefault(); e.stopPropagation(); prefs.hidden.push(id); save(); render(); };
     a.ondragstart = e => { dragId = id; a.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", id); } catch (x) {} };
     a.ondragend = () => { a.classList.remove("dragging"); document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); };
@@ -62,7 +61,8 @@ fetch("tools.json").then(r => r.json()).then(t => { tools = t; render(); });
 <script>
 const st = document.getElementById("status");
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").then(() => st.textContent = "Fuse Tools " + "pwa-0.3.9" + " - works offline once installed.")
+  const ver = fetch("version.json").then(r => r.json()).then(v => "v" + v.version).catch(() => "");
+  navigator.serviceWorker.register("sw.js").then(() => ver).then(v => st.textContent = "Fuse Tools " + v + " - works offline once installed.")
     .catch(() => st.textContent = "Offline mode unavailable in this browser.");
 }
 </script></body></html>

@@ -3,6 +3,19 @@
 <title>Fuse Tools</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
 <body>
 <header><img src="icons/logo.png" alt="Fuse Fabrication"><div><h1>Fuse Fabrication</h1><small>Engineering Tools</small></div></header>
+<div id="install" style="display:none;margin:16px 24px 0;background:var(--card);border:2px solid var(--accent);border-radius:10px;padding:14px 18px;font-size:15px;line-height:1.5">
+  <div style="display:flex;gap:16px;align-items:flex-start">
+    <div style="flex:1">
+      <b id="ins-title">Install Fuse Tools on this Chromebook</b>
+      <ol style="margin:6px 0 0;padding-left:20px">
+        <li id="ins-step1">Click <b>Install Fuse Tools</b>. It works offline and updates itself.</li>
+        <li>If you have the <b>old</b> Fuse Tools app, remove it after installing this one: right-click its icon on the shelf or in the launcher and choose <b>Uninstall</b>. Install the new one first, so you don't lose the link to it.</li>
+      </ol>
+    </div>
+    <button class="btn main" id="ins-btn" style="display:none;white-space:nowrap">Install Fuse Tools</button>
+    <button id="ins-close" title="Hide this" aria-label="Hide this" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer">&#x2715;</button>
+  </div>
+</div>
 <div id="bar" style="padding:8px 24px 0;color:var(--muted);font-size:13px;display:flex;gap:16px;align-items:center"><span>Drag a tile to move it. Use the x to hide it.</span><a id="showhid" style="display:none;color:var(--accent);cursor:pointer"></a></div>
 <div id="hidden" style="display:none;margin:8px 24px 0;background:var(--card);border:1px solid #2a3544;border-radius:10px;padding:8px 12px;font-size:13px"></div>
 <div class="grid" id="grid"></div>
@@ -57,6 +70,33 @@ function render() {
   const all = hb.querySelector("a[data-all]"); if (all) all.onclick = () => { prefs.hidden = []; save(); render(); };
 }
 fetch("tools.json").then(r => r.json()).then(t => { tools = t; render(); });
+</script>
+<script>
+// Install banner. Shown only when Fuse Tools is open in a normal browser tab (not the installed app),
+// e.g. after the old Chromebook app redirects here. A browser can only install an app from the app's
+// own address, so the redirect can bring people here but can't install it for them.
+(() => {
+  const box = document.getElementById("install"), btn = document.getElementById("ins-btn");
+  const step1 = document.getElementById("ins-step1"), title = document.getElementById("ins-title");
+  const HIDE = "fuseToolsInstallHidden";
+  const installed = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches;
+  let hidden = false; try { hidden = localStorage.getItem(HIDE) === "1"; } catch (e) {}
+  if (installed || hidden) return;
+  box.style.display = "block";
+  // Until Chrome offers its install prompt, point to the address-bar icon instead.
+  step1.innerHTML = 'Click the <b>Install</b> icon at the right end of the address bar (or Chrome menu &#8942; &gt; <b>Cast, save and share</b> &gt; <b>Install page as app</b>). If it says <b>Open in app</b>, it is already installed.';
+  let prompt = null;
+  addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); prompt = e; btn.style.display = "inline-block";
+    step1.innerHTML = 'Click <b>Install Fuse Tools</b>. It works offline and updates itself.';
+  });
+  btn.onclick = async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; btn.style.display = "none"; };
+  addEventListener("appinstalled", () => {
+    btn.style.display = "none"; title.textContent = "Fuse Tools is installed";
+    step1.innerHTML = 'Done. Open it from the shelf or launcher from now on. You can close this tab.';
+  });
+  document.getElementById("ins-close").onclick = () => { box.style.display = "none"; try { localStorage.setItem(HIDE, "1"); } catch (e) {} };
+})();
 </script>
 <script>
 const st = document.getElementById("status");

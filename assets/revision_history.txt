@@ -1,7 +1,12 @@
 FUSE TOOLS - REVISION HISTORY
 (newest first. Add a new entry here every time version.txt is raised.)
 
-2.1.2
+2.1.1
+  - Partial Packing List: the Shipment No is now assigned automatically (two random letters then
+    three random digits, for example KQ482) and can no longer be typed over. A new number is made
+    each time the tool is opened and each time Clear all is clicked.
+  - Mac: added the build_mac folder (builds Fuse Tools.app and a .dmg; see MAC BUILD AND TEST.txt).
+    Nothing in the Windows or Chromebook builds changed.
   - Windows, Mac and Chromebook now work the same way (see PLATFORM DIFFERENCES.txt).
   - Chromebook app (no Linux): it now uses the same tool files as Windows and Mac, copied in
     each time it is published, so it can no longer fall behind. Saw Cut Nest Sheets on the
@@ -18,13 +23,6 @@ FUSE TOOLS - REVISION HISTORY
     built on and other computers ignore them. Macs now see a USB update drive (/Volumes), and
     the Mac app has a Make Update Package.command.
   - Mac: the app no longer copies its older built-in program over a newer USB update.
-
-2.1.1
-  - Partial Packing List: the Shipment No is now assigned automatically (two random letters then
-    three random digits, for example KQ482) and can no longer be typed over. A new number is made
-    each time the tool is opened and each time Clear all is clicked.
-  - Mac: added the build_mac folder (builds Fuse Tools.app and a .dmg; see MAC BUILD AND TEST.txt).
-    Nothing in the Windows or Chromebook builds changed.
 
 2.1.0
   - New tile: Partial Packing List. Type in the fields (bill to, ship to, shipment number, date,

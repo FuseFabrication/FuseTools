@@ -10,3 +10,6 @@ backup/
 Output/
 nest_output/
 logs/
+
+# Customer job files (sample DXFs etc.) must not be committed: the repo is public
+tools/Sheet NestingTool/*_DXFs/

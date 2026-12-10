@@ -69,7 +69,7 @@ TEST
         page opens. The Fuse icon shows on the app. Double-click again: the page reopens.
      2. Each tile opens in the same tab. Home returns and stops the tool. "How to" opens.
      3. Saw Cut Nest Sheets: drop a BOM PDF, make the PDF and a PNG (PNG uses Arial from the Mac).
-        "Open folder" opens Finder. (2.1.2: also in PDF to DXF, Radan Job Report and DXF to RADAN SYM.)
+        "Open folder" opens Finder. (2.1.1: also in PDF to DXF, Radan Job Report and DXF to RADAN SYM.)
      4. Sheet Nesting: run a nest with several parts (this uses several processes at once).
      5. DXF to RADAN SYM: convert a DXF; its "open folder" opens Finder; the output folder is
         on this Mac (not C:\Users\...).
@@ -94,7 +94,7 @@ TEST
 
 KNOWN MAC LIMITS (nothing here has been run on a Mac yet - step C is how they get confirmed)
 ------------------------------------------------------------------------------------------
-  - Updates (2.1.2): the USB banner now looks in /Volumes, so a FuseToolsUpdate folder on a USB
+  - Updates (2.1.1): the USB banner now looks in /Volumes, so a FuseToolsUpdate folder on a USB
     drive works like on Windows. A scripts-only package from ANY build machine fits Macs
     ("Make Update Package.command", or the Windows / Chromebook one). A full package only fits the
     kind of computer it was built on ("Make Update Package.command" full, from Terminal).

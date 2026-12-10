@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build_windows/dist/
+build_windows/work/
+build_windows/FuseToolsUpdate/
+*.exe
+*.msi
+_testing/
+backup/
+Output/
+nest_output/
+logs/

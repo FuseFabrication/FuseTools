@@ -1,0 +1,30 @@
+PARTIAL PACKING LIST - HOW TO USE
+
+Makes a Fuse Fabrication packing list PDF (same layout as the JobBOSS2 packing list) from
+fields you type in. Use it for partial shipments, where the line items and their descriptions
+change from shipment to shipment. Everything runs on this computer. No internet and no AI.
+
+1. Type the Bill To and Ship To (one line each: name, street, city/state/zip, country).
+2. Fill in the Shipment fields: date, ship via, terms, contact, phone, PO number, order number
+   and order date. The date starts as today. The Shipment No is assigned automatically (two
+   random letters then three random digits, for example KQ482). It cannot be typed over; a new
+   one is made each time the tool is opened and each time you click Clear all.
+3. Fill in Line item 1: item, open, shipped, back ord, canceled, unit, revision and job number.
+4. Type the Description. The part list is part of the description, as in JobBOSS2, for example:
+       698143 - COLLIER- SHEET METAL Galvannealed
+       Item numbers:
+       - (4 pcs) 504-001L
+       - (4 pcs) 504-001R
+       It wraps by itself and continues onto the next page when it is long.
+5. To avoid typing the part lines, open "Paste a parts list" under the description, paste the
+   part numbers with their quantity per assembly (two columns from Excel, or separated by a
+   tab, a comma or a space) and click Add to description. They are added as
+   "- (4 pcs) 504-001L" lines under "Item numbers:".
+6. Click + Add line item for each additional line item. Remove deletes one.
+7. Note (optional): one note for the whole packing list, printed once under the last line item,
+   for example   Note: Partial Shipment. Powder Coated parts to follow
+8. Click Make PDF. The packing list shows on the page. Click Download PDF to save it as
+   "Packing List <shipment no>.pdf".
+
+Page 1 holds the header, bill/ship and shipment details and the terms. The Quantity line and the
+line items start on page 2. The signature lines are on the last page. Clear all empties every field.

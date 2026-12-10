@@ -1,0 +1,72 @@
+FUSE TOOLS ON A CHROMEBOOK
+==========================
+
+The tools run inside the Chromebook's Linux environment (called "Linux" or
+"Crostini"). Your Chromebook must be a fairly recent one that supports it.
+
+ONE-TIME SETUP
+--------------
+1. Turn on Linux:
+   Settings > About ChromeOS > Developers > Linux development environment >
+   Turn on. Wait for the Terminal window to open.
+
+2. In that Terminal, install Python and helpers (copy and paste, press Enter):
+
+      sudo apt update
+      sudo apt install -y python3 python3-pip python3-tk
+
+   python3-tk is only needed for the "Choose folder" button in RADAN SYM to DXF.
+
+3. Put the Fuse Tools folder into Linux:
+   Open the Files app. Drag the "Fuse Tools" folder (or unzip Fuse Tools.zip)
+   into "Linux files". It lands in your Linux home folder.
+
+TO START
+--------
+In the Terminal:
+
+      cd "Fuse Tools"
+      bash "Start Fuse Tools.sh"
+
+Your Chromebook browser should open the launcher. If it doesn't, open Chrome
+and go to the address the Terminal prints (like http://127.0.0.1:8800/).
+Leave the Terminal open while you work. Closing it stops everything.
+
+ONE-CLICK START (RECOMMENDED)
+-----------------------------
+Run this once in the Terminal, from inside the "Fuse Tools" folder:
+
+      bash "Install Shortcut.sh"
+
+"Fuse Tools" then appears in your app launcher (search for it, or open the
+"Linux apps" folder). Right-click its icon and choose "Pin to shelf" for a
+one-click button. After that you never need the Terminal.
+Click it again while it is running and it just reopens the page.
+To close everything, use "Quit launcher" at the bottom of the launcher page.
+If you move the Fuse Tools folder, run Install Shortcut.sh again.
+
+FIRST TIME YOU CLICK A TOOL
+---------------------------
+The tool installs the packages it needs, which can take a few minutes and
+needs internet. Progress shows in the Terminal, or click "Log" on the tool's card
+if you started it from the shortcut. STEP Viewer downloads a large
+package (CadQuery, a few hundred MB).
+
+WHERE FILES GO
+--------------
+Tools save their results inside the Linux environment (the "Fuse Tools" folder
+under "Linux files" in the Files app). Drag finished files from there to
+Downloads or Google Drive.
+
+IF SOMETHING FAILS
+------------------
+Shortcut clicked but the page doesn't open
+    Open Chrome and go to  http://localhost:8800  . If the launcher appears,
+    it was only the auto-open that failed. If nothing loads, open the file
+    "logs/launcher.log" inside the Fuse Tools folder (Files app > Linux files)
+    and send me its text. It shows whether Python was found and any error.
+
+Copy the error text from the Terminal (or the card's "Log" page) and send it along. Known limits:
+  - Chromebooks with ARM processors may not be able to install CadQuery
+    (STEP Viewer). The other tools should still work.
+  - "Show in Explorer" buttons may not open anything on a Chromebook.

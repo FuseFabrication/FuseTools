@@ -1,0 +1,15 @@
+PDF TO DXF - HOW TO USE
+
+1. Drop a drawing PDF on the page (or click it to choose one).
+2. Wait a few seconds. One true-size DXF is made for each flat pattern on the drawing.
+3. Click Download next to a part, Download all (zip), or Open folder.
+
+Layers: CUT = outline, holes and slots.  BEND = bend lines.
+Files are named from the part number printed under each part, and are saved in
+Documents\Fuse Tools\PDF to DXF\<drawing name>_dxf.
+
+Notes
+ - The PDF must be a vector PDF exported from CAD. Scans and photos will not work.
+ - Holes under 1/4 inch (tapped-hole marks) are left out.
+ - Bend lines can be partial. Always check a DXF before cutting.
+ - The notes under the file list tell you if a shape was skipped.

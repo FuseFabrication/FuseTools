@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuse Tools</title><link rel="stylesheet" href="style.css">
+<style>
+ body{display:flex;flex-direction:column;height:100vh}
+ header{padding:8px 16px;border-bottom-width:2px}
+ header h1{font-size:18px}
+ #splash{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted)}
+ #splash.err{color:#ff8a65}
+ #frame{flex:1;border:0;width:100%;display:none;background:#fff}
+</style></head>
+<body>
+<header><a class="btn" href="index.html">⌂ Home</a><img src="icons/logo.png" alt="" style="height:30px"><h1 id="title">Fuse Tools</h1></header>
+<div id="splash"><div id="stext">Starting...</div><div id="shint" style="font-size:13px"></div></div>
+<iframe id="frame"></iframe>
+<script>
+const id = new URLSearchParams(location.search).get("tool");
+const splash = document.getElementById("splash"), stext = document.getElementById("stext"), frame = document.getElementById("frame");
+let worker, seq = 0; const pending = new Map();
+
+// The tool page calls this (through inject.js) for every request it would have sent to a server.
+window.fuseCall = (method, path, headers, body) => new Promise((resolve, reject) => {
+  const rid = ++seq; pending.set(rid, { resolve, reject });
+  worker.postMessage({ type: "request", id: rid, method, path, headers, body });
+});
+
+(async () => {
+  try {
+    const tools = await (await fetch("tools.json")).json();
+    const tool = tools.find(t => t.id === id);
+    if (!tool) throw new Error("Unknown tool: " + id);
+    document.getElementById("title").textContent = tool.name; document.title = tool.name + " - Fuse Tools";
+    worker = new Worker("worker.js", { type: "module" });
+    worker.onerror = e => { splash.classList.add("err"); stext.textContent = "The Python engine could not start: " + (e.message || "worker failed to load (" + (e.filename || "worker.js") + ")"); console.error(e); };
+    let last = "Starting...", t0 = Date.now();
+    setInterval(() => { if (splash.style.display !== "none" && !splash.classList.contains("err")) document.getElementById("shint").textContent = "Step: " + last + " (" + Math.round((Date.now() - t0) / 1000) + "s)"; }, 1000);
+    worker.onmessage = e => {
+      const m = e.data;
+      if (m.type === "status") { stext.textContent = m.text; last = m.text; console.log("[fuse]", m.text); }
+      else if (m.type === "response") { pending.get(m.id).resolve(m); pending.delete(m.id); }
+      else if (m.type === "error") {
+        if (m.id && pending.has(m.id)) { pending.get(m.id).reject(new Error(m.text)); pending.delete(m.id); }
+        else { splash.classList.add("err"); stext.textContent = "Could not start: " + m.text; }
+      } else if (m.type === "ready") open(tool).catch(err => { splash.classList.add("err"); stext.textContent = "Could not open the tool: " + (err && err.message || err); console.error(err); });
+    };
+    worker.postMessage({ type: "init", tool });
+  } catch (e) { splash.classList.add("err"); stext.textContent = e.message; }
+})();
+
+async function open(tool) {
+  const r = await fuseCall("GET", "/", {}, null);
+  let html = new TextDecoder().decode(r.body);
+  const inj = await (await fetch("inject.js")).text();
+  const tag = "<script>" + inj.replace(/<\/script>/g, "<\\/script>") + "<\/script>";
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + tag) : tag + html;
+  splash.style.display = "none"; frame.style.display = "block"; frame.srcdoc = html;
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script></body></html>

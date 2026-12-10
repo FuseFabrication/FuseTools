@@ -1,0 +1,6 @@
+.buildenv/
+dist/
+work/
+FuseTools_mac.spec
+selftest_box.step
+__pycache__/

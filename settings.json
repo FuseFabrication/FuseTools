@@ -1,0 +1,16 @@
+{
+  "launcher": {
+    "order": [
+      "Saw Cut Nest Sheets",
+      "Sheet Nesting",
+      "RADAN SYM to DXF",
+      "DXF to RADAN SYM",
+      "Weekly Production Report",
+      "STEP Viewer",
+      "Sheet Gauge Chart",
+      "Drill Chart",
+      "PDF to DXF"
+    ],
+    "hidden": []
+  }
+}

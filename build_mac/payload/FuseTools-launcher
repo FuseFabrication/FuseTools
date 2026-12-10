@@ -1,0 +1,55 @@
+#!/bin/bash
+# Fuse Tools - start script inside the Mac app.
+#
+# The real program (a PyInstaller folder) is kept inside this .app. On first run, and
+# whenever the app has a newer version.txt, it is copied to
+#     ~/Library/Application Support/Fuse Tools
+# and started from there. That folder is writable, so logs, settings, API key and tool
+# output work (a signed .app can't be written to, and macOS may run a downloaded .app
+# from a read-only temporary location).
+#
+# This script starts the launcher in the background and ends, like double-clicking the
+# Windows .exe: click the icon again while it runs and the launcher page just reopens.
+# To stop everything use "Quit launcher" at the bottom of the launcher page.
+
+APP_RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+SRC="$APP_RES/FuseTools"
+DST="${FUSE_TOOLS_HOME:-$HOME/Library/Application Support/Fuse Tools}"
+PORT=8800
+mkdir -p "$DST/logs"
+LOG="$DST/logs/app_start.log"
+{
+  echo "=== $(date) ==="
+  echo "app: $SRC"
+  echo "install: $DST"
+} >> "$LOG" 2>&1
+
+running() {
+  curl -s -m 1 "http://127.0.0.1:$PORT/api/config" 2>/dev/null | grep -q '"tools"'
+}
+
+NEW=""; [ -f "$SRC/version.txt" ] && NEW="$(tr -d '\r\n\357\273\277 ' < "$SRC/version.txt")"
+OLD=""; [ -f "$DST/version.txt" ] && OLD="$(tr -d '\r\n\357\273\277 ' < "$DST/version.txt")"
+
+if ! running; then
+  if [ ! -x "$DST/FuseTools" ] || [ "$NEW" != "$OLD" ]; then
+    command -v osascript >/dev/null 2>&1 && osascript -e \
+      'display notification "Setting up Fuse Tools. The page opens when it is ready." with title "Fuse Tools"' >/dev/null 2>&1
+    echo "copying program (installed: ${OLD:-none}, app: ${NEW:-?})" >> "$LOG"
+    # Same rule as the Windows update: never overwrite the user's own files.
+    mkdir -p "$DST"
+    ( cd "$SRC" && tar -cf - \
+        --exclude='settings.json' --exclude='api_key.txt' --exclude='.setup_done' \
+        --exclude='Output' --exclude='nest_output' --exclude='logs' --exclude='backup' . ) \
+      | ( cd "$DST" && tar -xf - ) >> "$LOG" 2>&1 \
+      || { echo "COPY FAILED" >> "$LOG"; exit 1; }
+    chmod +x "$DST/FuseTools" 2>/dev/null
+    xattr -dr com.apple.quarantine "$DST" >/dev/null 2>&1
+  fi
+fi
+
+# Start (or, if it is already running, just reopen the page) and let go of it.
+cd "$DST" || exit 1
+nohup "$DST/FuseTools" >> "$DST/logs/launcher_stdout.log" 2>&1 &
+disown 2>/dev/null
+exit 0

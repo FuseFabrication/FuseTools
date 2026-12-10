@@ -1,0 +1,107 @@
+FUSE TOOLS - REVISION HISTORY
+(newest first. Add a new entry here every time version.txt is raised.)
+
+2.1.1
+  - Partial Packing List: the Shipment No is now assigned automatically (two random letters then
+    three random digits, for example KQ482) and can no longer be typed over. A new number is made
+    each time the tool is opened and each time Clear all is clicked.
+  - Mac: added the build_mac folder (builds Fuse Tools.app and a .dmg; see MAC BUILD AND TEST.txt).
+    Nothing in the Windows or Chromebook builds changed.
+
+2.1.0
+  - New tile: Partial Packing List. Type in the fields (bill to, ship to, shipment number, date,
+    ship via, terms, contact, phone, PO, order number and date) and add as many line items as
+    needed, each with its item, quantities, unit, revision, job number and description. As in
+    JobBOSS2, the part list is part of the description (a "Paste a parts list" helper builds the
+    "- (4 pcs) 504-001L" lines from pasted part numbers and quantities). You get a Fuse
+    Fabrication packing list PDF: page 1 is the header, bill/ship and shipment details and the terms;
+    the Quantity line and all line items start on page 2, with an optional note for the whole
+    packing list printed under the last line item, long descriptions continue onto the
+    next pages and the signature lines are on the last page.
+
+2.0.2
+  - Fix (BOM Cut Sheets): round bar, round tube and TGP round rod rows are now read and nested
+    (they used to land in NEEDS REVIEW). The PDF text runs the words together (RNDBAR, TGPROD)
+    and drops the slash in fractions (1-12" for 1-1/2"); both are handled. Each TGP rod size
+    gets its own tab.
+  - Fix (BOM Cut Sheets): angle and tube thickness lost its slash (x14" read as 14); it now
+    reads 1/4 (x38" reads 3/8).
+
+2.0.1
+  - Fix (Radan Job Report): half-circle arcs on the nest drawings could be drawn the wrong way
+    round (seen on nests P4 and P5 of job 260707-10778-01). They now follow the direction in the
+    nest file. Checked against the utilization RADAN reports for every nest of that job.
+  - Radan Job Report: the .rpd and the .drg files can now be dropped separately, from different
+    folders. Files stay held and the report is made again with everything until "Start over".
+
+2.0.0
+  - New tile: QC Sheet Builder. Opens the QC Sheet Builder page (a Claude artifact) in its own
+    window with no address bar or tabs. Needs a Claude sign-in in Chrome or Edge, and uses that
+    sign-in to read the prints; it does not use API credits. If neither Chrome nor Edge is
+    installed it opens in the normal browser.
+  - Tiles can now open a web address (a "url" in launcher_config.json instead of a script path),
+    and a tile description can show **bold** text.
+
+1.1.0
+  - New tile: Radan Job Report (earlier named Radan DRG Nest Report). Select the RADAN project
+    file (.rpd) and the nest files (.drg) of a job and drop them in. You get one PDF:
+      * a job page that checks the nests against the project: parts made as required, part
+        counts on the nest drawings, all nests present, sheet stock, material and thickness,
+        lead-ins outside the sheet, low utilization; plus nests, material order, totals by
+        material and by job (when there is more than one), and every part required vs nested
+      * a page per nest: the nest drawn out (part lines in color, lead-ins in grey), cut time
+        per sheet and all sheets, sheet weight, free area, machine and the part list
+    A red warning is shown when a lead-in crosses outside the sheet.
+    Without an .rpd you still get the nest pages.
+  - The home page now shows four tiles across.
+
+1.0.8
+  - New tile: Radan DRG Nest Report. Select the RADAN nest files (.drg) of a job and drop them in; you get
+    one PDF with a page per nest: the nest drawn out, cut time (per sheet and all sheets), sheet
+    weight, free area, machine, parts on the sheet and the part list with quantities.
+    Nests with no parts are skipped.
+
+1.0.7
+  - Saw Cut Nest Sheets: only PDF is ticked by default. Whatever is ticked (PDF, PNG, Excel)
+    is remembered on that computer until it is changed again.
+  - Saw Cut Nest Sheets PDF: every size starts on its own page; "Required stock" is on
+    its own line, larger and bold; Kerf and Trim are on the line below.
+  - All buttons now look the same in every tool: raised, orange outline, with a shadow
+    and a press effect. Main actions (Make cut sheets, Run nesting, Open...) are solid orange.
+
+1.0.6
+  - Saw Cut Nest Sheets: flat bar now nests when the BOM prints it as FLATBAR (no space) or FB.
+  - Saw Cut Nest Sheets: 2" angles printed as ANGLE,2"SQx14" now read as 1/4 thick.
+    Material names like Steel,A36 now show as "Steel A36".
+  - Updates: Windows computers also look for a newer version in the shared server folder
+    (Fuse Fab Shared Documents, ##Internal Tools), as well as on attached drives.
+
+1.0.5
+  - New tile: Bus Bar Nester (drop part DXFs, enter quantities, get common-line nested
+    DXFs on 144 in stock; parts are sorted onto 2, 3, 4 and 5 inch widths automatically).
+
+1.0.4
+  - New tile: PDF to DXF (drop a drawing PDF, get one true-size DXF per flat pattern).
+  - Tiles can be dragged into any order; the order is remembered on each computer.
+  - Tiles can be hidden (x on the tile) and brought back with "Show hidden tiles".
+    "Reset order" restores the standard order and shows everything.
+  - Smaller tiles and a shorter header so all tiles fit on one screen without scrolling.
+
+1.0.3
+  - BOM Cut Sheets renamed Saw Cut Nest Sheets.
+  - New tile: Sheet Gauge Chart (carbon steel, stainless, aluminum, galvanized).
+  - New tile: Drill Chart (fraction, number, letter and metric, in decimal order).
+
+1.0.2
+  - All tools now open in the same browser tab as the home page, with a matching
+    look and a Home button (closes the tool) and a How to menu in the top bar.
+  - Build now uses Python 3.13 so the STEP Viewer engine (cadquery/OCP) is included.
+
+1.0.1
+  - Home page shows the version number; new How to tab.
+  - BOM Cut Sheets: reads CUT rows from the PDF without AI (AI still used if a key is saved).
+  - Weekly Production Report: print fits one page wide; Comments column added.
+
+1.0.0
+  - First installable release: launcher plus BOM Cut Sheets, Sheet Nesting,
+    DXF to RADAN SYM, RADAN SYM to DXF, Weekly Production Report and STEP Viewer.

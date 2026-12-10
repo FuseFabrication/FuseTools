@@ -1,0 +1,132 @@
+{
+  "company": "Fuse Fabrication",
+  "subtitle": "Engineering Tools",
+  "logo": "assets/fuse_logo.png",
+  "theme": {
+    "background": "#0f1419",
+    "card": "#1a212b",
+    "card_hover": "#232d3a",
+    "accent": "#e8590c",
+    "accent_text": "#ffffff",
+    "text": "#e8edf2",
+    "muted": "#8b98a8"
+  },
+  "tools": [
+    {
+      "name": "Saw Cut Nest Sheets",
+      "icon": "📄",
+      "description": "Drop a BOM PDF, get nested saw-cut sheets.",
+      "path": "tools/Bom Cut Sheets/bom_web.py",
+      "requires": [
+        "reportlab",
+        "PIL:pillow",
+        "openpyxl",
+        "xlrd",
+        "anthropic",
+        "pdfplumber"
+      ]
+    },
+    {
+      "name": "Sheet Nesting",
+      "icon": "🧩",
+      "description": "Nest DXF parts onto stock sheets.",
+      "path": "tools/Sheet NestingTool/nest_tool.py",
+      "requires": [
+        "numpy",
+        "scipy",
+        "PIL:pillow",
+        "matplotlib",
+        "openpyxl"
+      ]
+    },
+    {
+      "name": "DXF to RADAN SYM",
+      "icon": "🔄",
+      "description": "Convert DXF files to RADAN .sym.",
+      "path": "tools/DXF to RADAN SYM/dxf_to_radan_sym.py"
+    },
+    {
+      "name": "RADAN SYM to DXF",
+      "icon": "🔁",
+      "description": "Convert RADAN .sym files to DXF.",
+      "path": "tools/Radan Sym to DXF/sym_to_dxf.py"
+    },
+    {
+      "name": "Weekly Production Report",
+      "icon": "📊",
+      "description": "Open Order Report built from JobBOSS2 exports.",
+      "path": "tools/Weekly Production Report/make_open_order_report.py",
+      "requires": [
+        "openpyxl",
+        "xlrd"
+      ]
+    },
+    {
+      "name": "STEP Viewer",
+      "icon": "🧊",
+      "description": "View and shaded-render STEP files.",
+      "path": "tools/STP Viewer/step_viewer.py",
+      "args": [
+        "--port",
+        "8790"
+      ],
+      "requires": [
+        "cadquery"
+      ]
+    },
+    {
+      "name": "Sheet Gauge Chart",
+      "icon": "📏",
+      "description": "Gauge to thickness: carbon steel, stainless, aluminum, galvanized.",
+      "path": "tools/Sheet Gauge Chart/gauge_chart.py"
+    },
+    {
+      "name": "Drill Chart",
+      "icon": "🔩",
+      "description": "Fraction, number, letter and metric drills in decimal order.",
+      "path": "tools/Drill Chart/drill_chart.py"
+    },
+    {
+      "name": "PDF to DXF",
+      "icon": "📐",
+      "description": "Drop a drawing PDF, get true-size DXFs of each flat pattern.",
+      "path": "tools/PDF to DXF/pdf_to_dxf.py",
+      "requires": [
+        "pdfplumber"
+      ]
+    },
+    {
+      "name": "Bus Bar Nester",
+      "icon": "🔌",
+      "description": "Drop part DXFs, enter quantities, get nested DXFs on 2, 3, 4 and 5 inch stock.",
+      "path": "tools/Bus Bar Nester/bus_bar_nester.py"
+    },
+    {
+      "name": "Radan Job Report",
+      "icon": "🗺️",
+      "description": "Drop RADAN .rpd and .drg files: job check and nest drawings.",
+      "path": "tools/Nest Report/nest_report.py",
+      "requires": [
+        "matplotlib"
+      ]
+    },
+    {
+      "name": "Partial Packing List",
+      "icon": "📦",
+      "description": "Type in the fields, get a packing list PDF for a partial shipment.",
+      "path": "tools/Partial Packing List/partial_packing_list.py",
+      "requires": [
+        "reportlab"
+      ]
+    },
+    {
+      "name": "QC Sheet Builder",
+      "icon": "📋",
+      "description": "Drop blueprint PDFs, get QC check sheets. **Needs a Claude sign-in.**",
+      "url": "https://claude.ai/artifact/6Y4WDM1CfyEPsyFuN1j5Hb"
+    }
+  ],
+  "update_network_paths": [
+    "\\\\server\\Fuse Fab Shared Documents\\##Internal Tools"
+  ]
+}

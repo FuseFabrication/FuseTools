@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP Viewer - Fuse Tools</title><link rel="stylesheet" href="style.css">
+<style>#wrap{position:relative;height:calc(100vh - 80px)}canvas{width:100%;height:100%;display:block}
+#drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);font-size:18px;pointer-events:none}
+#msg{color:var(--muted);font-size:14px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body>
+<header><a class="btn" href="index.html">⌂ Home</a><img src="icons/logo.png" alt="" style="height:36px"><h1>STEP Viewer</h1><div class="spacer"></div><span id="msg"></span>
+<label class="btn main">Open STEP file<input id="file" type="file" accept=".step,.stp,.STEP,.STP" hidden></label></header>
+<div id="wrap"><canvas id="c"></canvas><div id="drop"><div>Drop a .step / .stp file here</div></div></div>
+<script type="module" src="step_viewer.js"></script></body></html>

@@ -1,0 +1,175 @@
+[
+ {
+  "id": "step-viewer",
+  "name": "STEP Viewer",
+  "icon": "🧊",
+  "description": "Open a .step / .stp file and view it shaded in 3D.",
+  "type": "page",
+  "href": "step_viewer.html"
+ },
+ {
+  "id": "saw-cut",
+  "name": "Saw Cut Nest Sheets",
+  "icon": "📄",
+  "description": "Drop a BOM PDF, get nested saw-cut sheets.",
+  "dir": "saw-cut",
+  "script": "bom_web.py",
+  "type": "python",
+  "href": "run.html?tool=saw-cut",
+  "pyodide": [
+   "pillow",
+   "openpyxl",
+   "reportlab"
+  ],
+  "wheels": [
+   "xlrd",
+   "pdfplumber",
+   "pdfminer.six"
+  ]
+ },
+ {
+  "id": "sheet-nesting",
+  "name": "Sheet Nesting",
+  "icon": "🧩",
+  "description": "Nest DXF parts onto stock sheets.",
+  "dir": "sheet-nesting",
+  "script": "nest_tool.py",
+  "type": "python",
+  "href": "run.html?tool=sheet-nesting",
+  "pyodide": [
+   "numpy",
+   "scipy",
+   "pillow",
+   "matplotlib",
+   "openpyxl"
+  ],
+  "wheels": []
+ },
+ {
+  "id": "dxf-to-sym",
+  "name": "DXF to RADAN SYM",
+  "icon": "🔁",
+  "description": "Convert DXF files to RADAN .sym.",
+  "dir": "dxf-to-sym",
+  "script": "dxf_to_radan_sym.py",
+  "type": "python",
+  "href": "run.html?tool=dxf-to-sym",
+  "pyodide": [],
+  "wheels": []
+ },
+ {
+  "id": "sym-to-dxf",
+  "name": "RADAN SYM to DXF",
+  "icon": "🔄",
+  "description": "Convert RADAN .sym files to DXF.",
+  "dir": "sym-to-dxf",
+  "script": "sym_to_dxf.py",
+  "type": "python",
+  "href": "run.html?tool=sym-to-dxf",
+  "pyodide": [],
+  "wheels": []
+ },
+ {
+  "id": "weekly-report",
+  "name": "Weekly Production Report",
+  "icon": "📊",
+  "description": "Make the weekly open-order report from JobBOSS2 exports.",
+  "dir": "weekly-report",
+  "script": "make_open_order_report.py",
+  "type": "python",
+  "href": "run.html?tool=weekly-report",
+  "pyodide": [
+   "openpyxl"
+  ],
+  "wheels": [
+   "xlrd"
+  ]
+ },
+ {
+  "id": "gauge-chart",
+  "name": "Sheet Gauge Chart",
+  "icon": "📏",
+  "description": "Sheet gauge thickness chart.",
+  "dir": "gauge-chart",
+  "script": "gauge_chart.py",
+  "type": "page",
+  "page": "tools/gauge-chart/page.html",
+  "href": "view.html?tool=gauge-chart"
+ },
+ {
+  "id": "drill-chart",
+  "name": "Drill Chart",
+  "icon": "🔩",
+  "description": "Drill size chart: metric, inch, letter, number, fraction.",
+  "dir": "drill-chart",
+  "script": "drill_chart.py",
+  "type": "page",
+  "page": "tools/drill-chart/page.html",
+  "href": "view.html?tool=drill-chart"
+ },
+ {
+  "id": "pdf-to-dxf",
+  "name": "PDF to DXF",
+  "icon": "📐",
+  "description": "Build DXF flat patterns from vector drawing PDFs.",
+  "dir": "pdf-to-dxf",
+  "script": "pdf_to_dxf.py",
+  "type": "python",
+  "href": "run.html?tool=pdf-to-dxf",
+  "pyodide": [
+   "matplotlib"
+  ],
+  "wheels": [
+   "pdfplumber",
+   "pdfminer.six"
+  ]
+ },
+ {
+  "id": "bus-bar",
+  "name": "Bus Bar Nester",
+  "icon": "⚡",
+  "description": "Common-line nested DXFs for copper bus bar stock.",
+  "dir": "bus-bar",
+  "script": "bus_bar_nester.py",
+  "type": "page",
+  "page": "tools/bus-bar/page.html",
+  "href": "view.html?tool=bus-bar"
+ },
+ {
+  "id": "nest-report",
+  "name": "Radan Job Report",
+  "icon": "🗂",
+  "description": "Check a .rpd job and make a PDF of .drg nests.",
+  "dir": "nest-report",
+  "script": "nest_report.py",
+  "type": "python",
+  "href": "run.html?tool=nest-report",
+  "pyodide": [
+   "matplotlib"
+  ],
+  "wheels": []
+ },
+ {
+  "id": "packing-list",
+  "name": "Partial Packing List",
+  "icon": "📦",
+  "description": "Make a partial packing list PDF.",
+  "dir": "packing-list",
+  "script": "partial_packing_list.py",
+  "type": "python",
+  "href": "run.html?tool=packing-list",
+  "pyodide": [
+   "reportlab",
+   "pillow"
+  ],
+  "wheels": []
+ },
+ {
+  "id": "qc-sheets",
+  "name": "QC Sheet Builder",
+  "icon": "✅",
+  "description": "Build QC check sheets from blueprints (Claude sign-in required).",
+  "type": "link",
+  "href": "https://claude.ai/artifact/6Y4WDM1CfyEPsyFuN1j5Hb"
+ }
+]

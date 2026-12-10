@@ -1,0 +1,78 @@
+FUSE TOOLS ON WINDOWS
+=====================
+
+Works on Windows 10 and 11.
+
+ONE-TIME SETUP
+--------------
+1. Install Python (skip if "python --version" already prints a version
+   in a Command Prompt):
+   - Go to python.org/downloads and run the installer.
+   - IMPORTANT: on the first screen, tick "Add python.exe to PATH"
+     BEFORE clicking Install.
+   If you have more than one Python installed, the tools use the one that
+   "python" opens in a Command Prompt. (Type  where python  to see them.)
+
+2. Put the Fuse Tools folder on the computer:
+   - Right-click Fuse Tools.zip > Extract All, and pick a folder such as
+     Documents or the Desktop.
+   - Do NOT run it from inside the zip, and avoid "Program Files" (Windows
+     blocks tools from saving files there).
+   - Keep everything in the folder together. The tools live in "tools" inside it.
+
+TO START
+--------
+Double-click "Start Fuse Tools.bat". A black window opens (you can minimize
+it) and your browser opens the launcher page. If the browser doesn't open,
+go to  http://127.0.0.1:8800/
+
+ONE-CLICK START (RECOMMENDED)
+-----------------------------
+Double-click "Create Desktop Shortcut.bat" once. A "Fuse Tools" shortcut with
+the Fuse icon appears on your Desktop. Right-click it to pin it to the
+taskbar or Start menu.
+- Click it again while it is running and it just reopens the page.
+- To close everything, use "Quit launcher" at the bottom of the launcher page.
+  (Closing the black window also stops the launcher and its tools.)
+- If you move the Fuse Tools folder, run "Create Desktop Shortcut.bat" again.
+
+FIRST TIME YOU CLICK A TOOL
+---------------------------
+Each tool opens its own black window and installs the packages it needs.
+This can take a few minutes and needs internet. Later starts are fast.
+STEP Viewer downloads a large package (CadQuery, a few hundred MB).
+Each tool then opens its own page in your browser. You can run several at once.
+Click a card's "Stop" button (or close that tool's black window) to stop it.
+
+WHERE FILES GO
+--------------
+Each tool saves results next to itself, inside its folder under "tools":
+  - BOM Cut Sheets       tools\Bom Cut Sheets\Output
+  - Sheet Nesting        tools\Sheet NestingTool\nest_output
+  - Weekly Report        downloads through your browser (Downloads folder)
+  - the RADAN converters ask you for a folder, or use the one you choose
+
+IF SOMETHING FAILS
+------------------
+"python is not recognized"
+    Python isn't installed or "Add python.exe to PATH" wasn't ticked.
+    Run the Python installer again, choose Modify or Repair, and tick it.
+
+A tool's window flashes and closes
+    Open the tool's black window by double-clicking its own start file in
+    its folder under "tools", or send me the text shown when you click the card.
+
+"Could not install ..."
+    The computer is offline, or a company firewall is blocking pip.
+    Check the internet connection, then click the card again.
+
+STEP Viewer says CadQuery could not be loaded
+    The page shows the real error and which Python it used. Very new Python
+    versions can be too new for CadQuery. Python 3.11 or 3.12 is the safest.
+
+Windows SmartScreen / antivirus warns about a .bat file
+    These are plain text files you can open in Notepad to read. Choose
+    "More info" > "Run anyway" if your IT department allows it.
+
+A tool opens the wrong page
+    Close every tool (use Quit launcher), then start again.

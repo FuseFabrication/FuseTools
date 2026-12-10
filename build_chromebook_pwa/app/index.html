@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuse Tools</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><img src="icons/logo.png" alt="Fuse Fabrication"><div><h1>Fuse Fabrication</h1><small>Engineering Tools</small></div></header>
+<div id="bar" style="padding:8px 24px 0;color:var(--muted);font-size:13px;display:flex;gap:16px;align-items:center"><span>Drag a tile to move it. Use the x to hide it.</span><a id="showhid" style="display:none;color:var(--accent);cursor:pointer"></a></div>
+<div id="hidden" style="display:none;margin:8px 24px 0;background:var(--card);border:1px solid #2a3544;border-radius:10px;padding:8px 12px;font-size:13px"></div>
+<div class="grid" id="grid"></div>
+<div id="status"></div>
+<style>
+.tile{position:relative;cursor:grab}.tile.dragging{opacity:.35}.tile.over{outline:2px solid var(--accent)}
+.hidebtn{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;opacity:.5}
+.tile:hover .hidebtn{opacity:1}.hidebtn:hover{color:var(--text)}
+#hidden .hi{display:inline-block;margin:3px 14px 3px 0}#hidden a{color:var(--accent);cursor:pointer;margin-left:6px}
+</style>
+<script>
+// Tile order and hidden tiles are saved on this computer, so each Chromebook keeps its own layout.
+const KEY = "fuseToolsLayout";
+let tools = [], prefs = { order: [], hidden: [] }, dragId = null, showHidden = false;
+try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} };
+const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ordered = () => {                       // saved order first, any new tiles at the end
+  const ids = tools.map(t => t.id), out = prefs.order.filter(i => ids.includes(i));
+  ids.forEach(i => { if (!out.includes(i)) out.push(i); });
+  return out;
+};
+function render() {
+  const g = document.getElementById("grid"); g.innerHTML = "";
+  const order = ordered(), hid = order.filter(i => prefs.hidden.includes(i));
+  for (const id of order) {
+    if (prefs.hidden.includes(id)) continue;
+    const t = tools.find(x => x.id === id);
+    const a = document.createElement("a"); a.className = "tile"; a.href = t.href; a.draggable = true; a.dataset.id = id;
+    if (t.type === "link") { a.target = "_blank"; a.rel = "noopener"; }
+    const n = t.type === "link" ? "<p><b>Needs a Claude sign-in and internet.</b></p>" : "";
+    a.innerHTML = '<button class="hidebtn" title="Hide this tile" aria-label="Hide ' + esc(t.name) + '">\u2715</button><div class="ic">' + t.icon + "</div><h2>" + esc(t.name) + "</h2><p>" + esc(t.description) + "</p>" + n;
+    a.querySelector(".hidebtn").onclick = e => { e.preventDefault(); e.stopPropagation(); prefs.hidden.push(id); save(); render(); };
+    a.ondragstart = e => { dragId = id; a.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", id); } catch (x) {} };
+    a.ondragend = () => { a.classList.remove("dragging"); document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); };
+    a.ondragover = e => { e.preventDefault(); a.classList.add("over"); };
+    a.ondragleave = () => a.classList.remove("over");
+    a.ondrop = e => {
+      e.preventDefault(); if (!dragId || dragId === id) return;
+      const o = ordered(); o.splice(o.indexOf(dragId), 1); o.splice(o.indexOf(id), 0, dragId);
+      prefs.order = o; save(); render();
+    };
+    g.appendChild(a);
+  }
+  const sh = document.getElementById("showhid"), hb = document.getElementById("hidden");
+  sh.style.display = hid.length ? "inline" : "none";
+  sh.textContent = (showHidden ? "Close hidden tiles" : "Show hidden tiles") + " (" + hid.length + ")";
+  sh.onclick = () => { showHidden = !showHidden; render(); };
+  hb.style.display = hid.length && showHidden ? "block" : "none";
+  hb.innerHTML = "Hidden: " + hid.map(i => '<span class="hi">' + esc(tools.find(x => x.id === i).name) + '<a data-show="' + i + '">Show</a></span>').join("") +
+    (hid.length > 1 ? ' <a data-all="1" style="color:var(--muted)">Show all</a>' : "");
+  hb.querySelectorAll("a[data-show]").forEach(x => x.onclick = () => { prefs.hidden = prefs.hidden.filter(h => h !== x.dataset.show); save(); render(); });
+  const all = hb.querySelector("a[data-all]"); if (all) all.onclick = () => { prefs.hidden = []; save(); render(); };
+}
+fetch("tools.json").then(r => r.json()).then(t => { tools = t; render(); });
+</script>
+<script>
+const st = document.getElementById("status");
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").then(() => st.textContent = "Fuse Tools " + "pwa-0.3.9" + " - works offline once installed.")
+    .catch(() => st.textContent = "Offline mode unavailable in this browser.");
+}
+</script></body></html>

@@ -1,0 +1,126 @@
+STEP VIEWER - HOW TO USE
+========================
+
+What it is
+----------
+step_viewer.py is a small tool that shows STEP files (.step / .stp) as a shaded
+3D model in your web browser. You drag a file onto the page and it renders.
+It runs only on your own computer. Nothing is uploaded to the internet. (The
+page does download the three.js drawing library from a CDN the first time, so
+the browser needs internet access.)
+
+
+1. ONE-TIME SETUP
+-----------------
+You need Python 3.9 or newer.
+
+  a) Open a terminal (Command Prompt or PowerShell on Windows).
+  b) Install the CAD library:
+
+         pip install cadquery
+
+     This is a large download (a few hundred MB). It only has to be done once.
+     If "pip" is not found, try:   python -m pip install cadquery
+  c) Put step_viewer.py in any folder you like.
+
+
+2. START THE VIEWER
+-------------------
+In the terminal, go to the folder that holds step_viewer.py and run:
+
+         python step_viewer.py
+
+Your browser opens at http://127.0.0.1:8765
+Leave the terminal window open while you use the viewer. Press Ctrl+C in the
+terminal to stop it.
+
+Options:
+  python step_viewer.py --port 9000      use a different port if 8765 is busy
+  python step_viewer.py --no-browser     start without opening the browser
+                                         (then open the address yourself)
+
+
+3. VIEW A FILE
+--------------
+  - Drag a .step or .stp file onto the browser page, OR
+  - Click "Open" and choose the file.
+
+Large parts or assemblies may take several seconds while "Tessellating..."
+shows in the top right.
+
+
+4. CONTROLS
+-----------
+Mouse:
+  Left-drag     rotate
+  Right-drag    pan
+  Scroll wheel  zoom
+
+Buttons along the top:
+  Open          choose a file
+  Shaded        show or hide the solid surfaces
+  Edges         show or hide the black outline edges
+  Wireframe     show or hide the triangle mesh lines
+  Ortho         switch between perspective and orthographic (no perspective)
+  Iso/Top/Front/Right   jump to a standard view
+  Fit           re-center the whole part in view
+  Color box     change the part color
+  in / mm       switch the units shown in the info panel
+
+Info panel (bottom left):
+  File name, overall X / Y / Z size, volume, weight if the part were steel,
+  and counts of solids, faces, edges and triangles.
+
+
+5. NOTES ON THE NUMBERS
+-----------------------
+  - The viewer converts STEP lengths to millimetres on import, then shows
+    inches or mm depending on the in/mm button. X, Y, Z follow the axes saved
+    in the STEP file, so a part may be "lying down" compared with how you
+    think of it.
+  - "Mass if steel" assumes mild steel at 0.2836 lb per cubic inch
+    (7.85 g per cubic centimetre). It is only a rough check. It is not
+    valid for aluminum, copper or any other material.
+  - Volume and size come from the model itself. For a threaded part like a
+    screw they include the thread geometry.
+
+
+6. TROUBLESHOOTING
+------------------
+"CadQuery is not installed" in the page:
+    Run  pip install cadquery  in the same Python you use to start the viewer.
+    If you have more than one Python, use  python -m pip install cadquery.
+
+"That does not look like a STEP file":
+    The viewer reads only STEP (.step / .stp). It cannot open .ipt, .SLDPRT,
+    .SLDDRW, .IGS or .X_T files. Export the part as STEP from your CAD program.
+
+Blank page or no 3D view:
+    The browser could not download the three.js library. Check your internet
+    connection and reload. A browser with WebGL is required (current Chrome,
+    Edge, Firefox or Safari all work).
+
+Part appears dark or inside-out:
+    Use the Wireframe button to check the mesh, and send a screenshot to
+    whoever maintains the tool so the face-orientation handling can be fixed.
+
+Part is very slow or the browser freezes:
+    Very large assemblies produce millions of triangles. Try exporting only
+    the part you need, or suppress small hardware before exporting.
+
+Port already in use:
+    Start with a different port:  python step_viewer.py --port 9000
+
+Anything else:
+    Look at the terminal window. Error messages from the conversion appear
+    there, and the page shows a short version of the same message.
+
+
+7. EXPORTING STEP FROM YOUR CAD PROGRAM
+---------------------------------------
+  Inventor:    File > Export > CAD Format > STEP
+  SolidWorks:  File > Save As > type: STEP AP203/AP214
+  Fusion 360:  File > Export > STEP
+
+STEP keeps the true solid geometry, so it is the best format to bring into
+this viewer.

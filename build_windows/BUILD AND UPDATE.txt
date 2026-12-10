@@ -1,0 +1,62 @@
+FUSE TOOLS - WINDOWS PROGRAM
+============================
+
+BUILD (once per new version, on a Windows PC with Python and internet)
+  1. Double-click  "Build Windows App.bat"  in this folder.
+  2. Wait several minutes. The first run downloads the libraries it needs.
+  3. Result:  dist\FuseTools   (this whole folder is the program)
+
+INSTALL on a computer (no Python, no internet needed there)
+  1. Copy the dist\FuseTools folder to the computer (USB stick is fine).
+  2. Double-click  "Install Fuse Tools.bat"  inside it.
+     It copies the program to %LOCALAPPDATA%\FuseTools and puts a
+     "Fuse Tools" icon on the Desktop.
+
+UPDATE (offline - only when a drive is attached)
+  1. Change the tools, then raise the number in  ..\version.txt  (for example 1.0.1).
+  2. Double-click  "Make Update Package.bat"
+        S = scripts and settings only (small - the usual update)
+        F = full program (after a rebuild, or when a tool needs a new library)
+  3. Copy the folder  FuseToolsUpdate  to the top level of a USB drive (E:\FuseToolsUpdate).
+  4. Plug the drive into any computer running Fuse Tools. A banner appears at the top
+     of the launcher page: click "Install update". Nothing is checked or sent over a network.
+  Old scripts and settings are saved under  backup\  in the install folder before an update.
+
+NOTES
+  - Changes to fuse_launcher.py itself need a rebuild and a FULL update package.
+    Changes to a tool script (tools\...\*.py) can use the small scripts-only package.
+  - Tools no longer open black console windows. Each tool's messages go to
+    logs\tool_N.log - use the "Log" link on its card if something does not start.
+  - The BOM Cut Sheets tool calls the Claude API, so it still needs internet when used.
+  - STEP Viewer needs the cadquery library at build time. If it could not be installed,
+    the build still finishes but that one tool will not work.
+  - A new .exe can be flagged by antivirus the first time; IT may need to allow
+    FuseTools.exe.
+
+
+MSI INSTALLER (optional)
+------------------------
+  An MSI installs the same program, per user (no admin rights), with Desktop and
+  Start Menu shortcuts and an entry in Settings > Apps. Double-click to install.
+  1. Build the app first: "Build Windows App.bat" (needs dist\FuseTools\FuseTools.exe).
+  2. Install the .NET SDK once:  winget install Microsoft.DotNet.SDK.8
+  3. Double-click "Build Windows Installer (MSI).bat". It installs WiX v5 if missing
+     and writes dist\FuseTools-<version>.msi (version comes from version.txt).
+  - A newer MSI replaces the older install. The user's DXF to RADAN SYM settings
+    are not part of the MSI, so they are kept.
+  - USB updates still work after an MSI install, since it lives in the user's own folder.
+    Files added by a USB update are not tracked by Windows, so uninstalling may leave
+    some behind; installing a newer MSI over it is fine.
+  - This MSI script has not been run yet. Test on one PC before handing it out.
+
+
+EACH NEW VERSION - CHECKLIST (Windows)
+--------------------------------------
+  1. Put the new number in version.txt (it is shown at the top right of the home page).
+     Also add an entry for it at the top of assets\revision_history.txt (what changed).
+  2. Run "Build Windows App.bat".
+  3. Run "Build Windows Installer (MSI).bat"  ->  dist\FuseTools-<version>.msi  (for new computers).
+  4. For computers that already have Fuse Tools: run "Make Update Package.bat" and choose F (full program)
+     whenever the launcher, a library or the exe changed; S (scripts only) when only a tool script changed.
+     Copy the FuseToolsUpdate folder to a USB drive and plug it in.
+

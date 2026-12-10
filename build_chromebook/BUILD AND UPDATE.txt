@@ -1,0 +1,31 @@
+FUSE TOOLS - CHROMEBOOK PROGRAM (Linux mode)
+============================================
+
+BUILD (on a Chromebook with Linux on, with internet; Intel Chromebook = Intel build)
+  1. Copy the whole "Fuse Tools" folder into the Chromebook's Linux files.
+  2. Open the Terminal app, go into  Fuse Tools/build_chromebook  and run:
+         bash "Build Chromebook App.sh"
+     (The first time it tells you one apt command to run - run it, then run the script again.)
+  3. Result:  dist/FuseTools-chromebook-<version>.tar.gz   (several hundred MB)
+
+INSTALL on other Chromebooks (offline is fine)
+  1. Copy that .tar.gz file to the Chromebook's Linux files.
+  2. In Terminal:
+         tar xzf FuseTools-chromebook-*.tar.gz && bash FuseTools/install_fuse_tools.sh
+  3. Open the Linux apps in the app launcher and click "Fuse Tools".
+
+UPDATE (offline - only when a drive is attached)
+  1. Raise the number in  ../version.txt  (for example 1.0.1).
+  2. In Terminal, in build_chromebook:
+         bash "Make Update Package.sh"          (scripts and settings only - the usual update)
+         bash "Make Update Package.sh" full     (whole program - after a rebuild)
+  3. Copy the folder FuseToolsUpdate to the top level of a USB drive.
+  4. On the Chromebook, open the Files app, right-click the USB drive and share it with Linux.
+     Fuse Tools then shows an "Install update" banner. Nothing uses the network.
+
+NOTES
+  - A Chromebook program can only be built on a Chromebook (or Linux PC) of the same processor type.
+  - The BOM Cut Sheets tool calls the Claude API, so it still needs internet when used.
+  - STEP Viewer needs the cadquery library at build time; if it will not install, the
+    build finishes but that one tool will not work.
+  - Each tool's messages are in logs/tool_N.log (the "Log" link on its card).

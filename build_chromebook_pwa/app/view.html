@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuse Tools</title><link rel="stylesheet" href="style.css">
+<style>
+ body{display:flex;flex-direction:column;height:100vh}
+ header{padding:8px 16px;border-bottom-width:2px}
+ header h1{font-size:18px}
+ #frame{flex:1;border:0;width:100%;background:#fff}
+</style></head>
+<body>
+<header><a class="btn" href="index.html">⌂ Home</a><img src="icons/logo.png" alt="" style="height:30px"><h1 id="title">Fuse Tools</h1></header>
+<iframe id="frame"></iframe>
+<script>
+const id = new URLSearchParams(location.search).get("tool");
+fetch("tools.json").then(r => r.json()).then(tools => {
+  const t = tools.find(x => x.id === id && x.page);
+  if (!t) { document.getElementById("title").textContent = "Tool not found"; return; }
+  document.getElementById("title").textContent = t.name; document.title = t.name + " - Fuse Tools";
+  document.getElementById("frame").src = t.page;
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script></body></html>

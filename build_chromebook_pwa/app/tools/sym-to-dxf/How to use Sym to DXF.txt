@@ -1,0 +1,168 @@
+SYM TO DXF - HOW TO USE
+Version 1.2
+
+Sym to DXF reads RADAN part files (.sym). It draws each part, checks it for
+problems, checks it against the order or cut list, and saves DXF files.
+Everything runs on your own computer. No files are uploaded anywhere.
+
+
+------------------------------------------------------------------------
+1. ONE-TIME SETUP
+------------------------------------------------------------------------
+
+a) Install Python
+   - Go to python.org/downloads and click the yellow Download Python button.
+   - Run the installer and let it finish.
+
+b) Put the files somewhere
+   - Unzip Sym_to_DXF.zip into any folder, such as your Desktop or a
+     shared drive.
+   - Keep "Start Sym to DXF.bat" and "sym_to_dxf.py" together in the
+     same folder.
+
+
+------------------------------------------------------------------------
+2. STARTING IT
+------------------------------------------------------------------------
+
+   - Double-click "Start Sym to DXF.bat".
+   - A black window opens, then the tool opens in your web browser.
+   - Leave the black window open while you work. Closing it stops the tool.
+
+   Shortcut: drag a job folder onto "Start Sym to DXF.bat" and it opens
+   with that folder already loaded.
+
+
+------------------------------------------------------------------------
+3. LOADING PARTS
+------------------------------------------------------------------------
+
+   - Drag .sym files, or a whole job folder, anywhere onto the page.
+   - Or click "Choose files".
+   - You can drop more files later. They are added to the list.
+   - "Clear parts" empties the list so you can start a new job.
+
+   Another way: click "Or open a folder by its path" and paste a folder
+   path, or click Browse.
+
+
+------------------------------------------------------------------------
+4. PARTS TAB
+------------------------------------------------------------------------
+
+Each part shows a drawing, its material, thickness, size, cut length and
+number of loops (the outside edge plus each hole or cutout).
+
+   Black lines  = cut profile
+   Orange lines = marking or etched text
+
+A green tag means the part passed every check. A red or yellow tag means
+there is a problem:
+
+   Contour doesn't close cleanly
+       There is a gap or overlap in a cut line. The laser may not cut the
+       part free. Fix it in RADAN.
+
+   Duplicate (overlapping) entities
+       The same line is drawn twice, so it would be cut twice.
+
+   Tiny segments
+       Very short pieces of line, usually left over from the drawing.
+
+   Holes smaller than the material thickness
+       Holes this small usually don't cut cleanly. Check with the shop.
+
+   Loops / cut length don't match RADAN
+       The drawing doesn't agree with what RADAN saved for this part.
+       Re-save the part in RADAN and check it again.
+
+   No material / No thickness set
+       Set them in RADAN before nesting.
+
+
+------------------------------------------------------------------------
+5. SAVING DXFs
+------------------------------------------------------------------------
+
+   - "Save DXFs for all parts" saves every part.
+   - "Save this DXF" on a part card saves just that one.
+   - The folder opens automatically when the save is done.
+
+   Where the files go:
+   - Dropped files:      Documents\Sym to DXF\DXF from RADAN
+   - Folder opened by path: a "DXF from RADAN" folder inside that job folder
+
+   The location is shown above the part list. Saving again replaces the
+   DXFs in that folder. The original .sym files are never changed.
+
+   Options:
+   - Include marking / text: untick this to leave etched text out of the DXF.
+   - Move lower-left corner to 0,0: some parts are drawn away from the
+     origin in RADAN. Tick this to move each part so its corner is at 0,0.
+
+   In the DXF, cut lines are on layer CUT and marking is on layer PEN6
+   (or whichever pen RADAN used). Units match the part file.
+
+
+------------------------------------------------------------------------
+6. ORDER CHECK TAB
+------------------------------------------------------------------------
+
+   - Drop the order or cut list (.csv or .xlsx) onto the page. You can
+     drop it together with the .sym files.
+   - The list needs a header row with a part name column. Add any of
+     these columns too: Qty, Material, Thickness.
+     Common header names like "Part Number", "Matl", "Thk" are recognized.
+   - Part names are matched to the .sym file names.
+   - Thickness can be written as a decimal (0.25), a fraction (1/4),
+     gauge (11 ga) or millimeters (6 mm).
+
+   Every line gets a status:
+
+   FIX    Must be fixed before cutting:
+          - no .sym file for this part
+          - material or thickness doesn't match the order
+          - a geometry problem from the Parts tab
+   CHECK  Look at it:
+          - material names are worded differently but probably match
+            (for example "A36" and "Mild Steel-A36")
+          - a part file that isn't on the order
+   OK     Everything matches.
+
+   "Save report (.csv)" saves the results with the date and time in the
+   file name, so you have a record of each check.
+
+
+------------------------------------------------------------------------
+7. TROUBLESHOOTING
+------------------------------------------------------------------------
+
+   The black window flashes and closes, or says Python was not found
+       Install Python (step 1). Then try again.
+
+   Typing "python" opens the Microsoft Store
+       Open Start and search for "Manage app execution aliases". Turn off
+       the two "App Installer python" entries.
+
+   The page says "Lost contact"
+       The black window was closed. Double-click "Start Sym to DXF.bat"
+       again.
+
+   Browse doesn't seem to do anything
+       The folder picker may be hidden behind the browser. Look on the
+       taskbar, or paste the folder path into the box instead.
+
+   A part says "Couldn't read"
+       The file isn't a RADAN part file or is damaged. Re-save it from
+       RADAN.
+
+
+------------------------------------------------------------------------
+8. KNOWN LIMITS
+------------------------------------------------------------------------
+
+   - Quantities from the order list are shown but not checked against the
+     nests. A .sym file doesn't record how many parts are cut.
+   - Material is checked by comparing names. Use the same material names
+     in the order list as in RADAN to avoid CHECK results.
+   - Only RADAN part files (.sym) are supported. Nest files are not.

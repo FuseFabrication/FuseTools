@@ -1,0 +1,104 @@
+SAW CUT NEST SHEETS - HOW TO USE
+Fuse Fabrication
+===========================================================
+
+WHAT IT DOES
+Give it a BOM (PDF drawing, Excel, or CSV). It groups parts by
+material, works out the best way to cut them from stock bars, and
+gives you cut sheets (PDF + PNG) and an Excel cut list.
+It runs in your web browser, like the sheet metal nesting tool.
+
+
+ONE-TIME SETUP  (about 5 minutes)
+-----------------------------------------------------------
+1. Install Python (skip if the nesting tool already works for you)
+     - Go to https://www.python.org/downloads/ and run the installer.
+     - On the FIRST screen, tick "Add python.exe to PATH". Then Install.
+
+2. Put the BOM_CutSheets folder somewhere permanent (Desktop or
+   Documents). Keep the files together:
+        Start_BOM_CutSheets.bat
+        bom_web.py
+        bom_cutsheets.py
+        HOW_TO_USE.txt
+
+3. Double-click Start_BOM_CutSheets.bat.
+   The first time, it downloads the pieces it needs (about a minute).
+
+
+EVERY-DAY USE
+-----------------------------------------------------------
+1. Double-click Start_BOM_CutSheets.bat.
+   A black window opens and your browser opens to the tool.
+   Leave the black window open while you work.
+2. Drop your BOM on the page (or click to choose it).
+3. Enter how many assemblies you are building, and the stock bar
+   length (blank = 240"). "More settings" has kerf, trim, and
+   per-material overrides.
+4. Click "Make cut sheets".
+5. Download the PDF / PNG / Excel buttons, or "Open output folder".
+   Every run is saved in the Output folder next to the program.
+6. Close the black window when you are done.
+
+PDF drawings: no key is needed for digital PDFs (text you can select).
+The built-in reader pulls the CUT rows only (angle, channel, beam, bar,
+pipe...). Fasteners, plate and hardware are skipped. It cannot read
+scanned drawings, and the drawing's text layer loses some fractions,
+so CHECK the material names on the cut sheets against the BOM.
+Optional: paste an Anthropic API key (console.anthropic.com) on the page
+once and PDFs are read by Claude instead (any layout). It is saved in
+api_key.txt. Excel and CSV files never need a key.
+
+
+NO BOM? TYPE IT IN
+-----------------------------------------------------------
+At the top of the page pick "Type it in by hand". The page is laid
+out like a Linear Cutting Plan:
+1. Name = the project/job name. Description / Material = the material
+   type (for example L3x3x1/4 Angle A36). Both show on the cut sheets.
+2. Settings: kerf, left/right trim ("Trim the edges" off = no trim).
+   Labels shows or hides the Label column.
+3. Available stocks: type each stock bar length you have (240 is
+   filled in). Quantity is optional - leave it blank for "as many as
+   needed", or type how many bars you have. Tick "Prioritize use" to
+   use a stock first. Order of use: ticked stocks first, shortest to
+   longest, then the unticked stocks, longest first. Pieces go to the
+   first stock they fit in; if a quantity runs out, the rest go to
+   the next stock.
+4. Required parts: one line per cut size - Length, Quantity, Label.
+   Enter starts the next line. Length can be 42, 42.5, 42 1/2,
+   42-1/2 or 3'-6 1/2". "More" adds 5 lines or clears the list.
+5. Click "Make cut sheets". Results are the same PDF / PNG / Excel
+   as when you start from a BOM, saved in the Output folder.
+
+
+CHECK THE RESULT
+-----------------------------------------------------------
+- Look for a page headed NEEDS REVIEW: BOM lines the tool could not
+  nest (missing length, unknown shape). Nothing is dropped silently.
+- "Oversized" means a piece is longer than the usable bar length.
+- Spot-check piece counts against the BOM before cutting.
+
+
+IF SOMETHING GOES WRONG
+-----------------------------------------------------------
+"Python is not installed"
+   Install it as in step 1 (PATH box ticked), then run again.
+
+Browser did not open
+   Look in the black window for the line "http://127.0.0.1:8765/"
+   and type that into your browser.
+
+"Install failed"
+   The computer must be online. If IT blocks pip, ask them to allow
+   pypi.org, or send Mike a photo of the window.
+
+PDF says API key error / extraction failed
+   Delete api_key.txt, restart, and paste a fresh key.
+
+Wrong parts or lengths from a PDF
+   Check the BOM table in the PDF is clear. Excel/CSV with columns
+   for Qty, Description/Shape, Length is the most reliable input.
+
+Errors always show in the grey box on the page. If you need help,
+send Mike a screenshot of the page.

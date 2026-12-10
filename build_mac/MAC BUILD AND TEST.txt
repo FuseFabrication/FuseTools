@@ -1,0 +1,111 @@
+FUSE TOOLS - MAC APP
+====================
+
+What it is
+  "Fuse Tools.app" - double-click it and the launcher page opens in your browser, same as
+  the Windows program. Inside the app is the same PyInstaller program the Windows build
+  makes (launcher + all tools). On first run it copies itself to
+        ~/Library/Application Support/Fuse Tools
+  and runs from there (that folder is writable: logs, settings, API key, tool output).
+  When a newer app has a newer version.txt, the next launch copies the new program over it
+  and keeps the user's own files (settings.json, api_key.txt, Output, nest_output).
+  Click the icon again while it runs and the launcher page just reopens.
+  To stop everything: "Quit launcher" at the bottom of the launcher page.
+
+  Nothing in build_windows, the launcher or the tools was changed. Everything new is in
+  this build_mac folder.
+
+  The app only runs on the kind of Mac it was built on (Apple Silicon build = Apple Silicon Macs).
+
+
+BUILD  (on the Mac, needs internet once)
+----------------------------------------
+  0. Python 3.13 from python.org (the "macOS 64-bit universal2 installer"). It includes
+     tkinter, which "RADAN SYM to DXF" needs for its Browse button. Homebrew Python also
+     works if you add:  brew install python-tk@3.13
+  1. Put the whole Fuse Tools folder on the Mac (GitHub "Code > Download ZIP", or git clone).
+     This build_mac folder must sit inside it, next to build_windows.
+  2. Terminal, once (a zip download drops the "can run" flag):
+         cd "<path to>/Fuse Tools/build_mac"
+         chmod +x *.command payload/FuseTools-launcher
+  3. Double-click  "Build Mac App.command"   (first time: right-click > Open)
+     Wait several minutes. The first run downloads the libraries.
+  4. Result:  build_mac/dist/Fuse Tools.app
+  5. For a disk image to give to other Macs:  double-click  "Make Mac DMG.command"
+     Result:  build_mac/dist/FuseTools-<version>-mac.dmg  (open it, drag Fuse Tools to Applications)
+
+  The build makes a private environment in build_mac/.buildenv, so nothing is installed
+  into the Mac's own Python. matplotlib (Radan Job Report) and cadquery (STEP Viewer) are
+  installed there automatically.
+
+  CadQuery is checked twice (cq_selftest.py: makes a box, saves it as a STEP file, reads it
+  back and meshes it with the same calls the STEP Viewer uses):
+     1. in the build environment - is cadquery installed and working?
+     2. INSIDE the built program - did the packaging include OpenCascade's libraries?
+  The last lines of the build say which:
+         STEP Viewer (CadQuery): OK inside the built program.
+     or  STEP Viewer (CadQuery): NOT WORKING in this build - see the messages above.
+  The build still finishes if CadQuery fails (every other tool is fine); send the messages
+  printed under "Checking CadQuery" to get it fixed.
+
+
+TEST
+----
+  A. Optional 5-minute check from the source, before building (no app involved):
+         cd "<path to>/Fuse Tools"
+         /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 fuse_launcher.py
+     Click a tile (first click installs that tool's libraries - needs internet).
+
+  B. Automatic check - every tile starts and serves its page:
+     Start Fuse Tools (open the app, or step A), then in a second Terminal window:
+         python3 "<path to>/Fuse Tools/build_mac/smoke_test.py"
+     Expected: PASS for every tile, SKIP for QC Sheet Builder. The STEP Viewer is also sent a
+     real STEP file (selftest_box.step, made by the build; or your own with  --step FILE.step)
+     and must send back a mesh. A FAIL prints the tail of that tool's log. (From source, add  --wait 300  because the first click installs libraries.)
+     This only proves the tools start. It does not drop files into them - use C for that.
+
+  C. By hand, using the built app:
+     1. Double-click Fuse Tools.app. A "Setting up" notice appears the first time; the launcher
+        page opens. The Fuse icon shows on the app. Double-click again: the page reopens.
+     2. Each tile opens in the same tab. Home returns and stops the tool. "How to" opens.
+     3. Saw Cut Nest Sheets: drop a BOM PDF, make the PDF and a PNG (PNG uses Arial from the Mac).
+        "Open folder" opens Finder.
+     4. Sheet Nesting: run a nest with several parts (this uses several processes at once).
+     5. DXF to RADAN SYM: convert a DXF; its "open folder" opens Finder; the output folder is
+        on this Mac (not C:\Users\...).
+     6. RADAN SYM to DXF: click the Browse button - a Mac folder chooser must appear. Convert.
+     7. Weekly Production Report: drop a JobBOSS2 export. (.xls files need LibreOffice or the
+        xlrd path, same as Windows.)
+     8. STEP Viewer: drop a .step file; it must show shaded.
+     9. Radan Job Report: drop an .rpd and .drg files; the PDF must come out with the nest drawings.
+    10. Partial Packing List (new in 2.1.0): fill in a packing list and make the PDF; the Fuse logo
+        must show on page 1. Then PDF to DXF, Bus Bar Nester, Sheet Gauge Chart, Drill Chart:
+        open and use once.
+    11. QC Sheet Builder: the tile opens its own window with no address bar (needs Google
+        Chrome or Microsoft Edge in /Applications, signed in to Claude). With neither
+        installed it opens a normal browser tab instead.
+    12. Quit launcher, then in Terminal:   pgrep -fl "Fuse Tools"    - nothing should be left.
+
+  Where things are on the Mac:
+     ~/Library/Application Support/Fuse Tools/logs/    app_start.log, launcher.log, tool_N.log
+     Start over (forces a fresh copy from the app):
+         rm -rf "$HOME/Library/Application Support/Fuse Tools"
+
+
+KNOWN MAC LIMITS (nothing here has been run on a Mac yet - step C is how they get confirmed)
+------------------------------------------------------------------------------------------
+  - "Open folder" buttons in PDF to DXF and Radan Job Report call xdg-open (Linux). On a Mac
+    they will do nothing. The other tools already handle Macs. Fix = one line in each tool.
+  - Updates: the USB / server update banner does not look in /Volumes, and the server path is a
+    Windows \\server path. On a Mac, update by installing the new app or DMG; the app copies the
+    new version over the old one and keeps the user's files.
+  - Other Macs: the app is signed ad-hoc (good enough on the Mac that built it). A copy that
+    arrives by AirDrop, download or email is "quarantined" and macOS will say it cannot verify
+    it. Either: System Settings > Privacy & Security > "Open Anyway", or in Terminal:
+         xattr -dr com.apple.quarantine "/Applications/Fuse Tools.app"
+    A copy carried on a USB stick usually opens without this. The clean fix is an Apple
+    Developer ID signature plus notarization (needs a paid Apple developer account) - not set up.
+  - Shared folders: a Windows path like \\server\Fuse Fab Shared Documents\... becomes
+    /Volumes/<share name>/... after Finder > Go > Connect to Server (smb://server/...).
+  - Fonts: the pages ask for Segoe UI / Consolas; a Mac uses its own system fonts instead.
+  - RADAN SYM to DXF's folder chooser (tkinter) may show a second, temporary Dock icon while open.

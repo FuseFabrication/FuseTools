@@ -1,0 +1,10 @@
+SHEET GAUGE CHART - HOW TO USE
+
+Shows the thickness for each sheet gauge in inches, nearest fraction and mm.
+
+1. Click a material tab: Carbon steel, Stainless, Aluminum or Galvanized.
+   Compare all shows every material side by side for the same gauge number.
+2. To find a gauge from a thickness, type it in the box (inches or mm).
+   The nearest gauge is highlighted.
+
+Values are nominal. Check the supplier or mill certificate for the actual material.

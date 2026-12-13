@@ -1,6 +1,12 @@
 FUSE TOOLS - REVISION HISTORY
 (newest first. Add a new entry here every time version.txt is raised.)
 
+2.1.2
+  - QC Sheet Builder: the tile now opens a new copy of the page that belongs to the Fuse
+    Fabrication Claude organization, so anyone signed in to Claude with a company account can
+    read prints and save sheets. The old copy belonged to a different account, which is why
+    reading prints and saving files had stopped working.
+
 2.1.1
   - Partial Packing List: the Shipment No is now assigned automatically (two random letters then
     three random digits, for example KQ482) and can no longer be typed over. A new number is made
